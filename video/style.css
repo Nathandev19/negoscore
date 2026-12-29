@@ -1,0 +1,78 @@
+/* Couleurs reprises de app/globals.css, posées en variables par rendre.ts. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { font-family: Familjen, "Noto Color Emoji"; color: var(--encre); background: var(--creme); font-size: 46px; line-height: 1.25; }
+
+/* Marges : la colonne d'icônes de TikTok et de Reels couvre la droite, la
+   légende couvre le bas. Rien d'utile sous 1 500 px. */
+.scene { position: absolute; inset: 0; padding: 300px 132px 420px 84px; display: flex; flex-direction: column; justify-content: center; gap: 44px; visibility: hidden; }
+.scene.bleu { background: var(--marque); color: #fff; }
+.scene.creme { background: var(--creme); }
+.scene.encre { background: var(--encre); color: var(--creme); }
+.cadre { display: flex; flex-direction: column; gap: 44px; transform-origin: 45% 50%; }
+
+.entete { position: absolute; z-index: 5; top: 150px; left: 84px; right: 132px; display: flex; align-items: center; justify-content: space-between; font-size: 30px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: Bricolage; font-size: 42px; letter-spacing: -.04em; }
+.logo svg { width: 46px; height: 46px; }
+.mention { padding: 10px 20px; border-radius: 99px; border: 2px solid currentColor; opacity: .85; }
+.sur-fonce { color: #fff; }
+
+.gros { font-family: Bricolage; font-size: 146px; line-height: .93; text-wrap: balance; letter-spacing: -.045em; }
+.titre { font-family: Bricolage; font-size: 96px; line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
+.moyen { font-family: Bricolage; font-size: 64px; line-height: 1.05; letter-spacing: -.03em; }
+.texte { font-size: 50px; }
+.petit { font-size: 42px; opacity: .9; }
+.jaune { color: var(--fair); }
+.surligne { background-image: linear-gradient(var(--fair), var(--fair)); background-repeat: no-repeat; background-size: 0% 100%; border-radius: 8px; padding: 0 8px; margin: 0 -8px; }
+.pastille { display: inline-block; align-self: flex-start; font-family: Bricolage; font-size: 62px; letter-spacing: -.03em; padding: 16px 36px 20px; border-radius: 99px; color: var(--encre); }
+.weak { background: var(--weak); } .bad { background: var(--bad); } .fair { background: var(--fair); } .good { background: var(--good); } .excellent { background: var(--excellent); }
+
+/* Message de la marque : une bulle neutre, qui n'imite aucune application. */
+.dm { display: flex; gap: 22px; align-items: flex-end; }
+.avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; background: var(--marque); color: #fff; font-family: Bricolage; font-size: 44px; display: grid; place-items: center; }
+.bleu .avatar { background: var(--fair); color: var(--encre); }
+
+.bulle { text-wrap: pretty; background: #fff; color: var(--encre); border-radius: 44px 44px 44px 12px; padding: 38px 42px; font-size: 54px; line-height: 1.24; border: 3px solid var(--filet); }
+.moi { align-self: flex-end; background: var(--marque); color: #fff; border: 0; border-radius: 44px 44px 12px 44px; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.carte { background: #fff; color: var(--encre); border-radius: 40px; padding: 40px 36px; display: flex; flex-direction: column; gap: 22px; border: 3px solid var(--filet); }
+.carte .lettre { font-family: Bricolage; font-size: 52px; width: 84px; height: 84px; border-radius: 24px; background: var(--encre); color: #fff; display: grid; place-items: center; }
+.carte .prix { font-family: Bricolage; font-size: 124px; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
+.carte li { list-style: none; font-size: 42px; padding-top: 18px; border-top: 3px solid var(--filet); }
+
+/* Une fourchette sur une échelle, avec le montant proposé. */
+.plage { position: relative; height: 210px; margin-top: 90px; }
+.plage .rail { position: absolute; top: 60px; left: 0; right: 0; height: 56px; border-radius: 28px; background: var(--filet); }
+.plage .zone { position: absolute; top: 60px; height: 56px; border-radius: 28px; background: var(--marque); transform-origin: 0 50%; }
+.plage .borne { position: absolute; top: 132px; font-family: Bricolage; font-size: 52px; transform: translateX(-50%); white-space: nowrap; }
+.plage .curseur { position: absolute; top: 34px; width: 14px; height: 108px; margin-left: -7px; border-radius: 7px; background: var(--encre); }
+.plage .etiquette { position: absolute; top: -62px; font-family: Bricolage; font-size: 56px; transform: translateX(-50%); white-space: nowrap; background: var(--fair); padding: 4px 22px 8px; border-radius: 18px; }
+
+.lignes { display: flex; flex-direction: column; gap: 22px; }
+.ligne { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: #fff; border: 3px solid var(--filet); border-radius: 30px; padding: 28px 34px; font-size: 46px; }
+.ligne b { font-family: Bricolage; font-size: 58px; letter-spacing: -.03em; white-space: nowrap; }
+
+.ticket { background: #fff; color: var(--encre); padding: 54px 48px 74px; font-size: 48px; display: flex; flex-direction: column; gap: 30px; clip-path: polygon(0 0,100% 0,100% calc(100% - 26px),95% 100%,90% calc(100% - 26px),85% 100%,80% calc(100% - 26px),75% 100%,70% calc(100% - 26px),65% 100%,60% calc(100% - 26px),55% 100%,50% calc(100% - 26px),45% 100%,40% calc(100% - 26px),35% 100%,30% calc(100% - 26px),25% 100%,20% calc(100% - 26px),15% 100%,10% calc(100% - 26px),5% 100%,0 calc(100% - 26px)); }
+.ticket .l { display: flex; justify-content: space-between; gap: 16px; white-space: nowrap; }
+.ticket .l b { font-family: Bricolage; letter-spacing: -.02em; }
+.ticket .total { border-top: 5px dashed var(--encre); padding-top: 30px; font-family: Bricolage; font-size: 72px; letter-spacing: -.04em; }
+
+.colonnes { display: flex; align-items: flex-end; gap: 26px; height: 620px; }
+.colonne { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; gap: 14px; font-size: 40px; }
+.colonne b { font-family: Bricolage; font-size: 46px; letter-spacing: -.04em; white-space: nowrap; line-height: 1.05; }
+.colonne i { display: block; border-radius: 22px; background: var(--marque); transform-origin: 50% 100%; }
+.colonne.vie i { background: var(--weak); }
+
+.coches { display: flex; flex-direction: column; gap: 26px; font-size: 52px; }
+.coches div { display: flex; gap: 24px; align-items: flex-start; }
+.coches span { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--good); font-family: Bricolage; font-size: 40px; color: var(--encre); }
+
+.chrono { align-self: center; position: relative; width: 210px; height: 210px; }
+.chrono svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.chrono b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Bricolage; font-size: 110px; }
+
+.adresse { align-self: flex-start; font-family: Bricolage; font-size: 92px; letter-spacing: -.045em; background: #fff; color: var(--marque); padding: 18px 40px 28px; border-radius: 34px; }
+
+/* Sur fond bleu ou encre, un titre surligné passe en jaune sans perdre le blanc. */
+.bleu .gros .surligne { background-image: linear-gradient(var(--marqueDeep), var(--marqueDeep)); }

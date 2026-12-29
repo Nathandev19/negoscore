@@ -15,7 +15,7 @@ prestataire de paiement ou dans la base, et qui est daté et attribué comme tel
 Negoscore, application Next.js déployée sur Vercel, base Supabase, paiement
 Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 10 pages de
 prévisualisation `.dev.tsx`, 25 routes sous `/api`, 3 sous `/auth`, 43 fichiers
-de migration et 183 fichiers de test.
+de migration et 184 fichiers de test.
 
 **Deux environnements de test depuis la #201** (`vitest.config.mts`, projets
 `node` et `dom`) : les fichiers `*.dom.test.tsx` tournent sous jsdom avec
@@ -208,6 +208,21 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 - **Relance gratuite conservée** pour cet état ; CGV et FAQ reformulées. La date
   des CGV est celle du 29/12 : à remettre au jour de la mise en ligne.
 - Reste « incomplete » : une offre sans usage ET sans montant. Décision 21.
+
+## MISSION #221
+
+**#221 — le générateur des vidéos verticales vit dans le dépôt.**
+
+- `video/` : `scenes.ts` (six vidéos, textes et voix), `rendre.ts` (Chrome
+  image par image, puis ffmpeg), `son.ts` (musique et bruitages calculés),
+  `moteur.js` et `style.css` (la page filmée). Aucune dépendance ajoutée, rien
+  n'est importé par le site. Mode d'emploi en tête de `video/rendre.ts`.
+- **Les chiffres sortent du moteur**, sur des offres inventées et annoncées
+  comme telles à l'écran. Un verdict qui ne serait plus celui du moteur arrête
+  le rendu. `tests/video-chiffres.test.ts` vérifie que la voix et l'écran
+  disent les mêmes fourchettes.
+- **Ni vidéo ni voix dans le dépôt** : le dossier de sortie doit être ailleurs,
+  le script le refuse sinon.
 
 ## MISSION #216
 
