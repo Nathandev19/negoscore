@@ -108,6 +108,25 @@ describe("les cas légitimes ne sont pas cassés", () => {
     expect(classerVisite(beacon({ "user-agent": UA_IPHONE })).robot).toBe(false);
   });
 
+  it("CHROME ET EDGE SUR IPHONE ET IPAD SONT DU SAFARI : ils passent sans indices (#225)", () => {
+    const ios = "AppleWebKit/605.1.15 (KHTML, like Gecko)";
+    const chrome = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) ${ios} CriOS/159.0.0.0 Mobile/15E148 Safari/604.1`;
+    const tablette = `Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) ${ios} CriOS/159.0.0.0 Mobile/15E148 Safari/604.1`;
+    const edge = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) ${ios} Version/18.0 EdgiOS/159.0.0.0 Mobile/15E148 Safari/604.1`;
+    for (const userAgent of [chrome, tablette, edge]) {
+      expect(classerVisite(beacon({ "user-agent": userAgent })), userAgent).toMatchObject({ robot: false, reason: null });
+    }
+    // La forme d'agent continue de les nommer : ils restent lisibles à l'écran.
+    expect(classerVisite(beacon({ "user-agent": chrome })).agent_signature).toBe("chrome-159|ios|mobile");
+  });
+
+  it("MAIS EDGE SUR ORDINATEUR ET SUR ANDROID RESTE DU CHROMIUM : sans indices, il est écarté", () => {
+    const android = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko)";
+    for (const userAgent of [`${UA_CHROME} Edg/141.0.0.0`, `${android} Chrome/159.0.0.0 Mobile Safari/537.36 EdgA/159.0.0.0`]) {
+      expect(classerVisite(beacon({ "user-agent": userAgent })).reason, userAgent).toBe("sans_indices");
+    }
+  });
+
   it("LES NAVIGATEURS INTÉGRÉS SONT HORS DE LA RÈGLE, indices ou pas", () => {
     // C'est ce test qui a changé le code. Le navigateur intégré d'Instagram
     // sur Android annonce « Chrome/139 » : la première version de la règle le
