@@ -95,7 +95,12 @@ export default function PaidAdsSixMonthsPage() {
             <Link href={internalHrefFrom("/droits-utilisation", ORIGINE)} className="link">
               principe même de la licence
             </Link>{" "}
-            qui n&apos;est pas respecté.
+            qui n&apos;est pas respecté. La durée fait partie de{" "}
+            {/* Mission #220 — lien ajouté depuis le corps du texte, règle « Maillage » de SEO.md. */}
+            <Link href={internalHrefFrom("/contrat-ugc", ORIGINE)} className="link">
+              ce qu&apos;un contrat UGC doit écrire
+            </Link>
+            .
           </p>
         </Section>
 
@@ -156,8 +161,11 @@ export default function PaidAdsSixMonthsPage() {
         <Section title="Il y a un plafond, et il te protège aussi">
           <p>
             Ces suppléments ne s&apos;additionnent pas à l&apos;infini. L&apos;ensemble des majorations est plafonné à
-            +150 % du prix de création, et ce plafond ne monte à +250 % que si la marque demande l&apos;usage à vie ou la
-            cession totale des droits.
+            +150 % du prix de création, et ce plafond ne monte à +250 % que si la marque demande l&apos;usage à vie ou la{" "}
+            <Link href={internalHrefFrom("/cession-droits-ugc", ORIGINE)} className="link">
+              cession totale des droits
+            </Link>
+            .
           </p>
           <p>
             Autrement dit : six mois de pub, les droits monde et trois mois d&apos;exclusivité additionnés dépassent le

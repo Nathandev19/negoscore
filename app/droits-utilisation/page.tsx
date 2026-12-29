@@ -33,6 +33,11 @@ const ORIGINE = "droits-utilisation";
 // titre promet « le vrai prix ». Les deux manques sont comblés ici, et les
 // détails restent sur les satellites : une ligne par clause, chacune renvoyant
 // à la page qui la chiffre.
+//
+// Mission #220 — LE H1 REPREND LES MOTS DU TITRE. La #216 avait mis « achat de
+// droits UGC » dans la balise title sans toucher au H1, resté sur « Droits
+// d'utilisation » : la page s'annonçait sous un nom et s'ouvrait sous un autre.
+// « Droits d'utilisation » reste dans la description et dans le corps.
 export default function UsageRightsPage() {
   return (
     <>
@@ -40,7 +45,7 @@ export default function UsageRightsPage() {
       <ViewPixel page="/droits-utilisation" />
       <main id="contenu" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 pt-10 pb-16 sm:px-6 md:pt-16 md:pb-24">
         <div className="flex flex-col gap-5">
-          <h1 className="text-h1 font-extrabold">Droits d&apos;utilisation : ce que tu vends vraiment</h1>
+          <h1 className="text-h1 font-extrabold">Achat de droits UGC : ce que tu vends vraiment</h1>
           <p className="measure">
             Une marque te propose 300 € pour trois vidéos. Tu dis oui, tu tournes, tu envoies. Six mois plus tard tes
             vidéos passent en pub sur TikTok, sur Insta, peut-être en magasin. Tes 300 €, ils payaient le tournage. La
@@ -111,9 +116,9 @@ export default function UsageRightsPage() {
             <Link href={internalHrefFrom("/cession-droits-ugc", ORIGINE)} className="link">
               cession
             </Link>
-            . Et si tu veux savoir ce qui doit être{" "}
+            . Et si tu veux savoir{" "}
             <Link href={internalHrefFrom("/contrat-ugc", ORIGINE)} className="link">
-              écrit noir sur blanc
+              ce qu&apos;un contrat UGC doit écrire
             </Link>{" "}
             pour que ces quatre bornes existent vraiment, c&apos;est là.
           </p>

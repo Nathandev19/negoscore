@@ -40,15 +40,15 @@ export default function RightsAssignmentPage() {
       <ViewPixel page="/cession-droits-ugc" />
       <main id="contenu" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 pt-10 pb-16 sm:px-6 md:pt-16 md:pb-24">
         <div className="flex flex-col gap-5">
-          <h1 className="text-h1 font-extrabold">«&nbsp;Les vidéos nous appartiennent&nbsp;» : ça coûte combien&nbsp;?</h1>
+          <h1 className="text-h1 font-extrabold">Cession de droits UGC : «&nbsp;les vidéos nous appartiennent&nbsp;», ça coûte combien&nbsp;?</h1>
           <p className="measure">
             La phrase passe pour une formalité. Elle arrive en fin de message, entre le délai de livraison et les
             remerciements, et elle ne demande rien de plus qu&apos;une case à cocher. Pourtant ce n&apos;est pas la même
             vente : la marque ne te loue plus ta vidéo pour un usage et une durée, elle te l&apos;achète.
           </p>
           <p className="measure font-semibold text-encre">
-            La réponse courte : compte 100 à 200 % du prix de création, ajoutés par-dessus le tournage. C&apos;est la
-            ligne la plus chère de toutes.
+            La réponse courte : compte 100 à 200 % du prix de création, ajoutés par-dessus le tournage. Seule la
+            diffusion publicitaire à vie coûte plus cher.
           </p>
         </div>
 
@@ -99,9 +99,9 @@ export default function RightsAssignmentPage() {
           <p>
             Rien d&apos;autre ne coûte ça. La cession pèse <strong className="font-semibold text-encre">+100 à +200 %</strong>{" "}
             du prix de création, là où un an entier de diffusion publicitaire en pèse +80 à +120 % ; seule la diffusion
-            à vie monte plus haut, et pour une bonne raison — elle non plus ne s&apos;arrête jamais. Le{" "}
+            à vie monte plus haut, et pour une bonne raison — elle non plus ne s&apos;arrête jamais. Le tableau des{" "}
             <Link href={internalHrefFrom("/droits-utilisation", ORIGINE)} className="link">
-              sommaire de toutes les lignes
+              prix d&apos;un achat de droits UGC
             </Link>{" "}
             les met côte à côte.
           </p>
@@ -147,7 +147,7 @@ export default function RightsAssignmentPage() {
             droits cédés fasse l&apos;objet d&apos;une mention distincte dans l&apos;acte. Une formule globale ne
             délimite donc rien de ce qu&apos;elle prétend transférer : c&apos;est ce que le{" "}
             <Link href={internalHrefFrom("/contrat-ugc", ORIGINE)} className="link">
-              contrat doit écrire
+              contrat UGC doit écrire
             </Link>{" "}
             qui fait la différence, pas le mot employé.
           </p>
