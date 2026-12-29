@@ -237,9 +237,16 @@ function withoutPriceCap(deal: Deal, estimate: Estimate): number {
 // doivent continuer à peser, et que la phrase de verdict lit la bande pour
 // dire « ce sont tes conditions qui pèsent » (lib/analysis/verdict.ts).
 //
-// Le seuil entre « mauvais » et « faible » est RATIO_ZERO, déjà le seuil du
-// « très en dessous » de la phrase de verdict : un seul seuil pour une seule
+// Le seuil de PRIX entre « mauvais » et « faible » est RATIO_ZERO, déjà le seuil
+// du « très en dessous » de la phrase de verdict : un seul seuil pour une seule
 // idée.
+//
+// Mission #221 — ET LA GARDE NE REMONTE JAMAIS UNE BANDE. Elle imposait
+// « faible » entre 40 % et 100 % du plancher, même quand les clauses avaient déjà
+// fait tomber la note sous 30. Mesuré sur 700 – 1 260 €, droits à vie, cession
+// totale, entraînement d'IA, exclusivité de 6 mois, paiement à 60 jours : 699 €
+// disait « faible » et 700 € « mauvais ». Un euro de plus faisait baisser le
+// verdict. Une note sous 30 reste donc « mauvais » (décision 22).
 
 // LE MONTANT COMPARÉ. Un seul endroit décide quel nombre affronte la
 // fourchette, et c'est le même que celui qu'on affiche (« On m'a proposé »,
@@ -258,12 +265,12 @@ export function comparedAmountOf(deal: Deal): number | null {
   return comparedAmount(deal.payment.amount_eur, deal.in_kind_value_eur);
 }
 
-// La bande, corrigée par la position du montant comparé. Ses seuils et son
-// comportement restent inchangés ; computeScore ajuste ensuite la note.
+// La bande, corrigée par la position du montant comparé : sous le plancher, elle
+// ne peut que descendre. computeScore ajuste ensuite la note.
 export function bandWithinRange(value: number, amount: number | null, low: number | null): Score["band"] {
   const band = bandFor(value);
   if (amount === null || low === null || !(low > 0) || amount >= low) return band;
-  return amount < RATIO_ZERO * low ? "bad" : "weak";
+  return band === "bad" || amount < RATIO_ZERO * low ? "bad" : "weak";
 }
 
 // Score avec les plafonds de quantité inconnue et de prix. La bande est décidée
@@ -347,8 +354,11 @@ export function uncappedScore(deal: Deal, estimate: Estimate): Score {
   return { value: bounded, band: bandWithinRange(bounded, comparedAmountOf(deal), estimate.total_low) };
 }
 
+// Première note de « Deal faible ».
+export const WEAK_MIN_SCORE = 30;
+
 export function bandFor(value: number): Score["band"] {
-  if (value < 30) return "bad";
+  if (value < WEAK_MIN_SCORE) return "bad";
   if (value < 50) return "weak";
   if (value < 70) return "fair";
   if (value < 85) return "good";
