@@ -34,7 +34,10 @@ describe("page /droits-utilisation", () => {
   it("un seul h1, et les titres descendent sans saut de niveau", () => {
     const niveaux = [...html.matchAll(/<h([1-6])[^>]*>/g)].map((m) => Number(m[1]));
     expect(niveaux.filter((n) => n === 1)).toHaveLength(1);
-    expect(texte).toContain("Droits d'utilisation : ce que tu vends vraiment");
+    // Mission #220 — le H1 porte les mots du titre ; le terme du métier reste
+    // écrit dans le corps de la page.
+    expect(texte).toContain("Achat de droits UGC : ce que tu vends vraiment");
+    expect(html.slice(html.indexOf("<main"), html.indexOf("</main>"))).toContain("droits d&#x27;utilisation");
     let precedent = 0;
     for (const niveau of niveaux) {
       if (precedent) expect(niveau, `saut ${precedent} → ${niveau}`).toBeLessThanOrEqual(precedent + 1);

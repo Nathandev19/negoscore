@@ -3,8 +3,12 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import RightsAssignmentPage from "@/app/cession-droits-ugc/page";
+import PricingGuidePage from "@/app/combien-facturer/page";
 import UgcContractPage from "@/app/contrat-ugc/page";
+import PaidAdsSixMonthsPage from "@/app/droits-pub-6-mois/page";
 import UsageRightsPage from "@/app/droits-utilisation/page";
+import ExclusivityPage from "@/app/exclusivite-ugc/page";
+import GiftedProductsPage from "@/app/produits-offerts/page";
 import sitemap from "@/app/sitemap";
 import { FOOTER_COLUMNS } from "@/components/site-footer";
 import { EXAMPLE_ORIGINS, GUIDE_PATHS, MEASURED_PAGES } from "@/lib/analytics/views";
@@ -59,6 +63,17 @@ const FICHIERS: Record<string, string> = {
   "/": "app/page.tsx",
   "/analyse": "app/analyse/page.tsx",
   "/tarifs": "app/tarifs/page.tsx",
+};
+
+// Les sept guides, rendus (mission #220).
+const PAGES_GUIDES: Record<string, () => React.ReactElement> = {
+  "/combien-facturer": PricingGuidePage,
+  "/produits-offerts": GiftedProductsPage,
+  "/droits-utilisation": UsageRightsPage,
+  "/droits-pub-6-mois": PaidAdsSixMonthsPage,
+  "/exclusivite-ugc": ExclusivityPage,
+  "/contrat-ugc": UgcContractPage,
+  "/cession-droits-ugc": RightsAssignmentPage,
 };
 
 // Le texte réellement lu : le contenu du <main>, sans l'en-tête ni le pied de
@@ -138,6 +153,48 @@ describe("1 — le maillage est un graphe, et il est vérifié", () => {
     // écrit, l'autre ce que la clause la plus chère coûte.
     expect(source(FICHIERS["/contrat-ugc"])).toContain('internalHrefFrom("/cession-droits-ugc", ORIGINE)');
     expect(source(FICHIERS["/cession-droits-ugc"])).toContain('internalHrefFrom("/contrat-ugc", ORIGINE)');
+  });
+
+  // Mission #220 — LA RÈGLE DES CINQ LIENS DE SEO.md, ENFIN VÉRIFIÉE.
+  //
+  // Les gardes ci-dessus comptent le pied de page, qui met tout le monde à un
+  // clic : elles passaient alors que /contrat-ugc et /cession-droits-ugc ne
+  // recevaient un lien, dans le corps du texte, que de DEUX pages chacune —
+  // contre cinq pour /exclusivite-ugc. Ici on ne compte que le <main>.
+  const LIENS_DU_CORPS = Object.entries(PAGES_GUIDES).flatMap(([depart, Page]) => {
+    const html = renderToStaticMarkup(<Page />);
+    const corps = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    return [...corps.matchAll(/<a[^>]*href="(\/[^"?#]*)[^"]*"[^>]*>(.*?)<\/a>/g)].map((m) => ({
+      depart,
+      cible: m[1],
+      ancre: m[2].replace(/<[^>]+>/g, "").replaceAll("&#x27;", "'"),
+    }));
+  });
+
+  it("chaque guide reçoit un lien du corps d'au moins cinq autres guides", () => {
+    expect(Object.keys(PAGES_GUIDES).sort()).toEqual([...GUIDE_PATHS].sort());
+    for (const cible of GUIDE_PATHS) {
+      const departs = new Set(LIENS_DU_CORPS.filter((l) => l.cible === cible && l.depart !== cible).map((l) => l.depart));
+      expect(departs.size, `${cible} ← ${[...departs].join(", ")}`).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("l'ancre vers un satellite nomme ce qu'il traite, et le H1 du cluster porte la requête", () => {
+    for (const [cible, mot] of [["/contrat-ugc", "contrat"], ["/cession-droits-ugc", "cession"]] as const) {
+      const ancres = LIENS_DU_CORPS.filter((l) => l.cible === cible);
+      expect(ancres.length, cible).toBeGreaterThan(0);
+      for (const { depart, ancre } of ancres) expect(ancre.toLowerCase(), `${depart} → ${cible}`).toContain(mot);
+    }
+    for (const [chemin, requete] of [
+      ["/droits-utilisation", "Achat de droits UGC"],
+      ["/contrat-ugc", "Contrat UGC"],
+      ["/cession-droits-ugc", "Cession de droits UGC"],
+    ] as const) {
+      const Page = PAGES_GUIDES[chemin];
+      const h1 = renderToStaticMarkup(<Page />).match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? "";
+      expect(h1.startsWith(requete), `${chemin} : ${h1}`).toBe(true);
+      expect(PUBLIC_PAGES.find((page) => page.path === chemin)!.title.startsWith(requete), chemin).toBe(true);
+    }
   });
 
   it("les deux satellites sont publics, mesurés, et leur origine est dans la liste fermée", () => {

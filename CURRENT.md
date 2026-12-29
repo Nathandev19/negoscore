@@ -88,10 +88,11 @@ de la section « Vérifié hors du dépôt ».
 
 ### Pages publiques et acquisition
 
-- 12 pages déclarées publiques dans `lib/seo.ts` (sitemap et canoniques), dont
-  **5 guides** : `/combien-facturer`, `/produits-offerts`,
-  `/droits-utilisation`, `/droits-pub-6-mois`, `/exclusivite-ugc`. Le processus
-  qui les régit est dans `SEO.md`.
+- 14 pages déclarées publiques dans `lib/seo.ts` (sitemap et canoniques), dont
+  **7 guides** : `/combien-facturer`, `/produits-offerts`,
+  `/droits-utilisation`, `/droits-pub-6-mois`, `/exclusivite-ugc`,
+  `/contrat-ugc`, `/cession-droits-ugc`. Le processus qui les régit est dans
+  `SEO.md`.
 - **Pages légales** : `/mentions-legales`, `/confidentialite`, `/cgv`. Plus aucun
   `[[À COMPLÉTER]]` dans une page légale, vérifié par
   `tests/anon-retention.test.tsx`.
@@ -208,6 +209,26 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 - **Relance gratuite conservée** pour cet état ; CGV et FAQ reformulées. La date
   des CGV est celle du 29/12 : à remettre au jour de la mise en ligne.
 - Reste « incomplete » : une offre sans usage ET sans montant. Décision 21.
+
+## MISSION #220
+
+**#220 — les pages du cluster des droits reçoivent les liens qui leur manquaient.**
+
+- Relevé Search Console de l'éditeur au 07/12/2026 : `/droits-utilisation`,
+  `/contrat-ugc` et `/cession-droits-ugc` à zéro impression, `/exclusivite-ugc`
+  à 32. Indexation demandée ce jour-là.
+- **Établi** : `/contrat-ugc` et `/cession-droits-ugc` sont nées le 22/11, donc
+  quinze jours avant le relevé ; `/exclusivite-ugc` date du 09/10. Et elles ne
+  recevaient de lien, dans le corps du texte, que de deux guides chacune, contre
+  cinq pour `/exclusivite-ugc` : la règle de `SEO.md` n'était pas tenue.
+- **Corrigé** : un lien vers chacune depuis les quatre autres guides, des ancres
+  qui nomment le sujet, et les H1 du pilier et de la cession alignés sur leur
+  titre. Deux gardes ajoutées dans `tests/cluster-droits.test.tsx`.
+- **UNKNOWN** : si ces trois pages sont indexées, et quelle page portait les 24
+  impressions de « achat de droits ugc ». Seule Search Console le dit.
+- **Non traité, à confirmer par une mesure** : tous les liens internes vers un
+  guide portent `?de=…`, donc aucune adresse canonique n'est liée telle quelle.
+  Vrai aussi pour `/exclusivite-ugc` : cela n'explique pas l'écart.
 
 ## MISSION #216
 

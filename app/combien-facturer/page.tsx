@@ -138,7 +138,10 @@ export default function PricingGuidePage() {
             Territoire monde : +20 à +30 %. Une marque qui vend en France et en Belgique ne paie pas les droits monde.
           </p>
           <p>
-            Cession totale des droits — tu ne possèdes plus rien : +100 à +200 %. Ce n&apos;est plus une collaboration,
+            <Link href={internalHrefFrom("/cession-droits-ugc", ORIGINE)} className="link">
+              Cession totale des droits
+            </Link>{" "}
+            — tu ne possèdes plus rien : +100 à +200 %. Ce n&apos;est plus une collaboration,
             c&apos;est une vente.
           </p>
           <p>
@@ -146,6 +149,14 @@ export default function PricingGuidePage() {
             +150 % du prix de création, et ce plafond ne monte à +250 % que si la marque demande l&apos;usage à vie ou
             la cession totale des droits. Si tu additionnes tout et que tu dépasses, c&apos;est le plafond qui
             s&apos;applique.
+          </p>
+          {/* Mission #220 — lien ajouté depuis le corps du texte, règle « Maillage » de SEO.md. */}
+          <p>
+            Et chaque ligne que tu factures doit se retrouver à l&apos;écrit :{" "}
+            <Link href={internalHrefFrom("/contrat-ugc", ORIGINE)} className="link">
+              ce qu&apos;un contrat UGC doit préciser
+            </Link>{" "}
+            tient en quatre points.
           </p>
         </Section>
 

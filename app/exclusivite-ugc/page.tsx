@@ -124,7 +124,12 @@ export default function ExclusivityPage() {
           <p>
             Quand la durée manque, notre chiffrage suppose trois mois et l&apos;écrit en toutes lettres dans ton
             analyse, plutôt que de faire comme si la ligne était gratuite. Mais une hypothèse n&apos;est pas un accord :
-            la seule bonne réponse est de faire écrire la date de fin.
+            la seule bonne réponse est de faire écrire la date de fin dans ton{" "}
+            {/* Mission #220 — lien ajouté depuis le corps du texte, règle « Maillage » de SEO.md. */}
+            <Link href={internalHrefFrom("/contrat-ugc", ORIGINE)} className="link">
+              contrat UGC
+            </Link>
+            .
           </p>
         </Section>
 
@@ -158,7 +163,11 @@ export default function ExclusivityPage() {
           <p>
             Les suppléments ne s&apos;additionnent pas à l&apos;infini. L&apos;ensemble des majorations est plafonné à
             +150 % du prix de création, et ce plafond ne monte à +250 % que si la marque demande l&apos;usage à vie ou
-            la cession totale des droits.
+            la{" "}
+            <Link href={internalHrefFrom("/cession-droits-ugc", ORIGINE)} className="link">
+              cession totale des droits
+            </Link>
+            .
           </p>
           <p>
             Concrètement : trois vidéos au niveau «&nbsp;Je débute&nbsp;», six mois de pub et six mois

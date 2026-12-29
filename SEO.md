@@ -16,6 +16,8 @@ C'est la seule chose que les fermes à contenu concurrentes ne peuvent pas copie
 
 Minimum CINQ liens internes vers chaque nouvelle page, depuis le CORPS DU TEXTE de pages proches — jamais depuis un menu ni un pied de page.
 L'ancre reprend le mot-clé de la page visée, pas « en savoir plus ».
+Vérifié par `tests/cluster-droits.test.tsx`, qui ne compte que le corps du texte : deux pages de la #216 étaient parties en ligne avec deux liens au lieu de cinq.
+Le H1 commence par les mêmes mots que le titre de la page.
 
 ## Plan du site
 
