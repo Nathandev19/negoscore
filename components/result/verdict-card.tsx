@@ -61,6 +61,19 @@ export function IncompleteCard({ missing }: { missing: string[] }) {
   );
 }
 
+// Mission #217 — les contenus et le prix sont là, l'usage non. Pas de position
+// dans la fourchette ici : elle ne compte pas la publicité, et « au-dessus de
+// notre fourchette » se lirait comme un bon deal.
+export function UsageUnknownCard({ missing }: { missing: string[] }) {
+  return (
+    <MissingInfoCard
+      title="Offre à préciser"
+      text="On peut chiffrer la création, pas dire si le deal est bon : la marque ne dit pas ce qu'elle fera des contenus."
+      missing={missing}
+    />
+  );
+}
+
 // Position d'une valeur dans la fourchette : une comparaison, pas un jugement
 // sur le deal.
 function position(value: number, low: number | null, high: number | null): string | null {

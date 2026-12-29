@@ -40,11 +40,21 @@ function verdictDe(score: { value: number; band: Band } | null, deal: Deal): Pic
   };
 }
 
+// Mission #217 — usage inconnu : la fourchette affichée ne vaut que pour la
+// création. Dans le fil, elle situerait l'offre de la marque (« dans la
+// fourchette que représente ce projet : je vous propose de conclure ») sur un
+// prix où la publicité ne compte pas. Aucun chiffre donc, comme avant la #217,
+// jusqu'à ce que la marque dise ce qu'elle fera des contenus.
+function projectRange(state: ResultView["evaluability"], estimate: ResultView["estimate"]): Pick<Pricing, "total_low" | "total_high"> {
+  if (state === "usage_unknown") return { total_low: null, total_high: null };
+  return { total_low: estimate.total_low, total_high: estimate.total_high };
+}
+
 export function priceFor(deal: Deal, tier: Tier, table: RateTable): Pricing {
-  const { estimate, counter, score } = engineParts(deal, evaluability(deal), tier, [], table);
+  const state = evaluability(deal);
+  const { estimate, counter, score } = engineParts(deal, state, tier, [], table);
   return {
-    total_low: estimate.total_low,
-    total_high: estimate.total_high,
+    ...projectRange(state, estimate),
     counter_low: counter.low,
     counter_high: counter.high,
     rate_table_version: estimate.rate_table_version,
@@ -79,10 +89,11 @@ export function originPricing(original: ResultView, tier: Tier): Pricing {
   const { estimate, deal } = shown;
   const counter = shown.counter_offer
     ? { low: shown.counter_offer.amount_low, high: shown.counter_offer.amount_high }
-    : counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high);
+    : shown.evaluability === "usage_unknown"
+      ? { low: null, high: null }
+      : counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high);
   return {
-    total_low: estimate.total_low,
-    total_high: estimate.total_high,
+    ...projectRange(shown.evaluability, estimate),
     counter_low: counter.low,
     counter_high: counter.high,
     rate_table_version: estimate.rate_table_version,

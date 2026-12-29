@@ -15,11 +15,12 @@ import { ScoreBand } from "@/components/result/score-band";
 import { rememberTier, TierContext, TierSelector } from "@/components/result/tier-selector";
 import { SentMessageContext } from "@/components/result/negotiation/sent-message";
 import { CounterOffer, MESSAGE_ANCHOR, ReadyMessage } from "@/components/result/unlocked-blocks";
-import { IncompleteCard, TermsUnknownCard, UnpricedCard } from "@/components/result/verdict-card";
+import { IncompleteCard, TermsUnknownCard, UnpricedCard, UsageUnknownCard } from "@/components/result/verdict-card";
 import { counterFirstStep, counterOfferRange, counterSameAsEstimate } from "@/lib/analysis/anchoring";
 import { missingInformation } from "@/lib/analysis/evaluability";
 import type { ResultView } from "@/lib/analysis/lock";
-import { recomputeForDeal, recomputeForTier, tierChangeAvailable } from "@/lib/analysis/recompute";
+import { recomputeForDeal, recomputeForTier, tableOf, tierChangeAvailable } from "@/lib/analysis/recompute";
+import { usageScenarios } from "@/lib/analysis/usage-scenarios";
 import { computeFrLegal } from "@/lib/legal/fr";
 import { changedGroups, splitByChange, type Negotiated } from "@/lib/negotiation/current";
 import { TIER_LABEL, type Tier } from "@/lib/rates/tier";
@@ -194,10 +195,12 @@ export function AnalysisResult({
   // verrouillée ne reçoit pas la contre-offre.
   // Contre-offre du premier message : calculée sur l'offre d'origine.
   const { estimate, deal } = origin;
-  const priced = counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high).low !== null;
+  // Mission #217 — usage inconnu : la contre-offre n'a pas de montant non plus.
+  const usageUnknown = origin.evaluability === "usage_unknown";
+  const priced = !usageUnknown && counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high).low !== null;
   // Mission #099 (audit C1) : sur une offre incomplète, le titre dit ce que le
   // bloc contient vraiment — des points à demander, pas un chiffrage.
-  const counterOfferTitle = incomplete ? "Ce que tu peux demander" : !priced ? "Ta contre-offre" : undefined;
+  const counterOfferTitle = incomplete || usageUnknown ? "Ce que tu peux demander" : !priced ? "Ta contre-offre" : undefined;
   // Mission #082 : contre-offre visible (débloquée) ET identique à la
   // fourchette : les deux ne s'affichent qu'une fois, sur une seule ligne.
   // Après un tour, la fourchette affichée est celle des termes actuels : la
@@ -205,10 +208,15 @@ export function AnalysisResult({
   const counterSame = negotiated ? null : counterSameAsEstimate(deal.payment.amount_eur, origin.counter_offer, estimate);
   // Mission #109, C — montant sous le plancher : un premier palier, à côté de
   // la fourchette complète. Calculé sur l'offre d'origine, comme la contre-offre.
-  const firstStep = counterFirstStep(deal.payment.amount_eur, estimate.total_low, estimate.total_high);
+  const firstStep = usageUnknown ? null : counterFirstStep(deal.payment.amount_eur, estimate.total_low, estimate.total_high);
   // L'ordre d'apparition des blocs, et lui seul : aucune donnée affichée n'en
   // dépend (lib/ui/devoile.ts). Offre incomplète : le bloc de chiffrage n'est
   // pas rendu, la réponse suit donc directement le verdict.
+  // Prix selon l'usage (#217), avec la table de l'analyse et le niveau affiché.
+  // Table disparue du code : pas de recalcul, donc pas de scénarios.
+  const table = tableOf(analysis);
+  const scenarios =
+    analysis.evaluability === "usage_unknown" && table ? usageScenarios(analysis.deal, analysis.profile_tier, table) : null;
   const devoile = planDevoile(incomplete ? null : analysis.estimate);
   return (
     <TierContext value={analysis.profile_tier}>
@@ -257,14 +265,17 @@ export function AnalysisResult({
           </>
         ) : analysis.evaluability === "terms_unknown" ? (
           <TermsUnknownCard deal={analysis.deal} estimate={analysis.estimate} missing={missingInformation(analysis)} />
+        ) : analysis.evaluability === "usage_unknown" ? (
+          <UsageUnknownCard missing={missingInformation(analysis)} />
         ) : analysis.evaluability === "unpriced" ? (
           <UnpricedCard confidence={analysis.confidence} />
         ) : null}
         {incomplete ? null : (
-          <Estimate estimate={analysis.estimate} counterSame={counterSame !== null} devoile={devoile}>
+          <Estimate estimate={analysis.estimate} counterSame={counterSame !== null} devoile={devoile} scenarios={scenarios}>
             <TierSelector tier={analysis.profile_tier} changeable={tierChangeAvailable(stored)} onChange={chooseTier} />
           </Estimate>
         )}
+        {analysis.evaluability === "usage_unknown" ? <>{retry}</> : null}
         {/* Mission #126 — TOUT CE QU'ON DONNE, PUIS CE QUI DEMANDE UN EMAIL.
             La contre-offre et le message venaient AVANT les points à négocier,
             les signaux et les repères juridiques (ordre décidé en #097 : « ce
@@ -288,6 +299,7 @@ export function AnalysisResult({
             sameAsEstimate={counterSame}
             firstStep={incomplete ? null : firstStep}
             missing={incomplete ? missingInformation(analysis) : []}
+            usageUnknown={usageUnknown}
           />
         ) : (
           <LockedCounterOfferPlaceholder title={counterOfferTitle} />

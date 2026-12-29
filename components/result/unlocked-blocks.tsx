@@ -27,6 +27,7 @@ export function CounterOffer({
   sameAsEstimate = null,
   firstStep = null,
   missing = [],
+  usageUnknown = false,
 }: {
   offer: Analysis["counter_offer"];
   title?: string;
@@ -43,6 +44,9 @@ export function CounterOffer({
   // montant à afficher, et le bloc doit dire pourquoi plutôt que de lister des
   // demandes sous un titre qui promet un chiffre.
   missing?: readonly string[];
+  // Mission #217 — la création est chiffrée, mais aucun montant n'est à
+  // annoncer avant de savoir ce que la marque fera des contenus.
+  usageUnknown?: boolean;
 }) {
   const amount = formatEurRange(offer.amount_low, offer.amount_high);
   return (
@@ -53,6 +57,12 @@ export function CounterOffer({
             Cette contre-offre n&apos;a pas de montant : l&apos;offre ne dit pas assez ce qui est demandé pour être
             chiffrée. Il y manque {missing.map((item) => item.toLowerCase()).join(", ")}. Les points ci-dessous, eux, se
             demandent dès maintenant.
+          </p>
+        ) : null}
+        {usageUnknown ? (
+          <p className="text-small">
+            Pas encore de montant à annoncer : il dépend de ce que la marque fera des contenus. Demande-le d&apos;abord,
+            puis reprends la ligne qui correspond à sa réponse dans « Ce que ça vaut ».
           </p>
         ) : null}
         {amount && sameAsEstimate ? (

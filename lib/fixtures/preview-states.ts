@@ -16,6 +16,7 @@ export const PREVIEW_STATES = [
   "unpriced",
   "incomplete",
   "terms_unknown",
+  "usage_unknown",
   "quantite-inconnue",
   "prix-plafonne",
   "commission",
@@ -118,6 +119,45 @@ export function previewAnalysis(state: PreviewState): { analysis: ResultView; un
       const floor = composeAnalysis(clean).estimate.total_low;
       return { analysis: composeAnalysis(withAmount(clean, Math.round((floor ?? 500) * 0.56))), unlocked: true };
     }
+    case "usage_unknown":
+      // Mission #217 — « On aimerait 2 TikToks pour notre marque, 300 € ça te
+      // va ? » : contenus et prix, rien sur la diffusion.
+      return {
+        analysis: composeAnalysis({
+          ...base,
+          input_quality: { readable: true, missing_critical: [] },
+          good_points: [{ label: "Rémunération annoncée", why: "Le montant total est écrit dès le premier message." }],
+          negotiate: [
+            { label: "Faire écrire l'usage des vidéos", why: "Une publicité vaut plus qu'une simple publication.", priority: 1, topic: "paid_ads" },
+          ],
+          red_flags: [{ label: "Usage non précisé", severity: "high", why: "Tu ne sais pas si la marque veut utiliser tes vidéos en publicité." }],
+          counter_offer: { changes: ["Usage et durée écrits avant de confirmer le prix"] },
+          deal: {
+            ...base.deal,
+            deliverables: [{ type: "video", platform: "tiktok", quantity: 2, format: null }],
+            publication_required: false,
+            diffusion: "unspecified",
+            usage: {
+              organic: false,
+              paid_ads: false,
+              whitelisting: false,
+              spark_ads: false,
+              duration_months: null,
+              territory: null,
+              territory_zones: [],
+              perpetual: false,
+            },
+            exclusivity: { present: false, duration_months: null, category: null },
+            raw_footage: false,
+            ip_transfer: "none",
+            revisions: { count: null, unlimited: false },
+            payment: { amount_eur: 300, currency: "EUR", terms_days: null, schedule: null },
+            in_kind_value_eur: null,
+            deadlines: [],
+          },
+        }),
+        unlocked: true,
+      };
     case "terms_unknown":
       return {
         analysis: composeAnalysis({

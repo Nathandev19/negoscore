@@ -10,6 +10,7 @@ import { VerdictCardShare } from "@/components/result/verdict-card-share";
 import { SessionUnavailable } from "@/components/session-unavailable";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { opensRetry } from "@/lib/analysis/evaluability";
 import { lastJudgedRange, readFeedback, shouldAskFeedback } from "@/lib/analysis/feedback";
 import { judgedRanges } from "@/lib/analysis/judged-ranges";
 import { loadResultForViewer } from "@/lib/analysis/load";
@@ -65,7 +66,7 @@ export default async function AnalysisPage({ params }: PageProps<"/analyse/resul
   const [retryRead, thread, sentAll] = await Promise.all([
     // Offre incomplète : relance gratuite (mission #043). null : indisponible
     // (migration 018 non appliquée, ou erreur de lecture), rien n'est affiché.
-    result.analysis.evaluability === "incomplete" ? retryStateFor(id).catch(() => null) : Promise.resolve(null),
+    opensRetry(result.analysis.evaluability) ? retryStateFor(id).catch(() => null) : Promise.resolve(null),
     // Suite de l'échange (mission #080) : pour la personne connectée qui a
     // lancé l'analyse. Table absente ou lecture en échec : le fil ne s'affiche
     // pas, plutôt qu'un fil vide qui ferait croire qu'il n'y a rien.
@@ -76,7 +77,7 @@ export default async function AnalysisPage({ params }: PageProps<"/analyse/resul
     // répond se déduit du fil, mais la table entière se lit sans le connaître.
     owner ? loadSentMessages(id).catch(() => new Map<number, SentMessage>()) : Promise.resolve(null),
   ]);
-  const retry = result.analysis.evaluability === "incomplete" ? panelState(retryRead) : null;
+  const retry = opensRetry(result.analysis.evaluability) ? panelState(retryRead) : null;
   // Compris dans l'analyse (mission #080 ter) : ouvert au propriétaire connecté.
   const showThread = thread !== "missing";
   const answeredTurn = 1 + (thread && thread !== "missing" ? thread.turns.length : 0);

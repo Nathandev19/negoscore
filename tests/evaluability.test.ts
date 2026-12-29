@@ -164,11 +164,12 @@ describe("règle d'évaluabilité", () => {
     expect(priceKnown(deal({ payment: { ...EMPTY_DEAL.payment, amount_eur: 0 } }))).toBe(true);
   });
 
-  it("trois états seulement, le périmètre avant le prix", () => {
+  it("le périmètre avant le prix ; l'usage seul absent a son propre état", () => {
     expect(evaluability(CASE_A)).toBe("complete");
     expect(evaluability(CASE_B)).toBe("incomplete");
     expect(evaluability(CASE_C)).toBe("unpriced");
-    expect(evaluability(CASE_D)).toBe("incomplete");
+    // Mission #217 : contenus et prix connus, la création se chiffre.
+    expect(evaluability(CASE_D)).toBe("usage_unknown");
     expect(evaluability(CASE_E)).toBe("complete");
     expect(evaluability(deal({ ...CASE_C, in_kind_value_eur: 89 }))).toBe("complete");
   });
@@ -282,11 +283,11 @@ describe("CASE C — périmètre connu, aucun prix", () => {
 });
 
 describe("CASE D — prix connu, droits d'usage inconnus", () => {
-  it("« incomplete » : le prix ne suffit pas, le message demande l'usage sans tarif", () => {
+  it("« usage_unknown » (#217) : la création est chiffrée, le message demande l'usage sans tarif", () => {
     const analysis = composeAnalysis(extraction(CASE_D));
-    expect(analysis.evaluability).toBe("incomplete");
+    expect(analysis.evaluability).toBe("usage_unknown");
     expect(analysis.score).toBeNull();
-    expect(analysis.estimate.total_low).toBeNull();
+    expect([analysis.estimate.total_low, analysis.estimate.total_high]).toEqual([200, 360]);
     expect(analysis.counter_offer.amount_low).toBeNull();
     expect(analysis.ready_to_send_message.text).toContain("Comment utiliserez-vous les contenus");
     expect(analysis.ready_to_send_message.text).not.toContain("Quel budget prévoyez-vous");

@@ -196,6 +196,19 @@ function extraction(overrides: { deliverables?: Extraction["deal"]["deliverables
 }
 const INCOMPLETE = () => extraction({ deliverables: [] });
 const COMPLETE = () => extraction();
+// Mission #217 — contenus et prix écrits, rien sur ce que la marque en fera.
+const USAGE_UNKNOWN = (readable = true): Extraction => {
+  const base = extraction();
+  return {
+    ...base,
+    input_quality: { ...base.input_quality, readable },
+    deal: {
+      ...base.deal,
+      publication_required: false,
+      usage: { ...base.deal.usage, organic: false, paid_ads: false, whitelisting: false, spark_ads: false, perpetual: false },
+    },
+  };
+};
 
 async function analyse(body: Record<string, unknown>, token: string | null = TOKEN) {
   const response = await POST(
@@ -272,6 +285,28 @@ describe("relance d'une analyse incomplète", () => {
     // Ce que la page de résultat de la relance affiche.
     expect(await retryStateFor(retry.body.analysisId as string)).toMatchObject({ kind: "retry_still_incomplete" });
     expect(await retryStateFor(originId)).toMatchObject({ kind: "used", retryId: retry.body.analysisId });
+  });
+
+  it("usage inconnu (#217) : la création est chiffrée, et la relance reste gratuite", async () => {
+    model.next.push(USAGE_UNKNOWN());
+    const first = await analyse({ text: OFFER_TEXT });
+    expect(first.status).toBe(200);
+    const originId = first.body.analysisId as string;
+    expect(row(originId).payload.evaluability).toBe("usage_unknown");
+    expect(await retryStateFor(originId)).toMatchObject({ kind: "available" });
+    model.next.push(COMPLETE());
+    const retry = await analyse({ text: `${OFFER_TEXT} Droits pub 6 mois.`, retryOf: originId });
+    expect(retry.status).toBe(200);
+    expect(row(retry.body.analysisId).payload.evaluability).toBe("complete");
+    expect(freeUsed()).toBe(1);
+  });
+
+  it("offre illisible à l'usage inconnu : ni enregistrée ni décomptée, comme avant la #217", async () => {
+    model.next.push(USAGE_UNKNOWN(false));
+    const refused = await analyse({ text: OFFER_TEXT });
+    expect(refused.status).toBe(422);
+    expect(refused.body.reason).toBe("unreadable");
+    expect(db.analyses).toHaveLength(0);
   });
 
   it("relance par quelqu'un d'autre : introuvable, aucun appel au modèle, rien de réservé", async () => {

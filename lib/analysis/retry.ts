@@ -1,4 +1,5 @@
 import { RETRY_WINDOW_DAYS } from "@/lib/analysis/retry-window";
+import { opensRetry } from "@/lib/analysis/evaluability";
 import { viewerOwnsDeal } from "@/lib/analysis/load";
 import type { SessionUser } from "@/lib/auth/session";
 import { isUuid } from "@/lib/security/request";
@@ -7,7 +8,8 @@ import { isMissingColumn, isMissingRelation, selectRows, updateRows } from "@/li
 // Relance gratuite d'une analyse incomplète (mission #043).
 //
 // Une analyse « incomplete » ne donne aucun chiffre et conseille d'aller
-// demander à la marque ce qui manque. Elle a pourtant consommé un droit. Quand
+// demander à la marque ce qui manque. Une analyse « usage_unknown » (#217)
+// chiffre la création, mais son verdict attend la même réponse. Elle a pourtant consommé un droit. Quand
 // la personne revient avec la réponse, elle peut relancer l'analyse de la même
 // offre depuis sa page de résultat, sans consommer de nouveau droit :
 //   - une seule relance par analyse incomplète ;
@@ -49,7 +51,7 @@ export function retryDeadline(createdAt: string): Date {
 
 // Décision pure, sans base : testée seule.
 export function decideRetry(row: RetryRow, now: Date = new Date()): RetryState {
-  if (row.evaluability !== "incomplete") return { kind: "not_applicable" };
+  if (!opensRetry(row.evaluability)) return { kind: "not_applicable" };
   if (row.is_retry) return { kind: "retry_still_incomplete" };
   if (row.retried_at !== null) return { kind: "used" };
   const until = retryDeadline(row.created_at);

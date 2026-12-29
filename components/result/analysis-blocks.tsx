@@ -7,6 +7,7 @@ import {
   SEVERITY_LABEL,
   sortByPriority,
 } from "@/lib/display";
+import type { UsageScenarios } from "@/lib/analysis/usage-scenarios";
 import { legalNoticeView } from "@/lib/legal/fr";
 import { rateTable } from "@/lib/rates/tables";
 import type { Analysis } from "@/lib/schema";
@@ -228,6 +229,7 @@ export function Estimate({
   children,
   counterSame = false,
   devoile = null,
+  scenarios = null,
 }: {
   estimate: Analysis["estimate"];
   children?: ReactNode;
@@ -236,6 +238,8 @@ export function Estimate({
   // séquence, le bloc s'affiche d'un coup comme avant. Purement
   // présentationnel — aucun chiffre ne dépend de ce paramètre.
   devoile?: PlanDevoile | null;
+  // Mission #217 : prix selon l'usage, quand la marque ne le dit pas.
+  scenarios?: UsageScenarios | null;
 }) {
   const base = formatEurRange(estimate.base_low, estimate.base_high);
   const total = formatEurRange(estimate.total_low, estimate.total_high);
@@ -252,10 +256,14 @@ export function Estimate({
         {children}
         {total ? (
           <div className="flex flex-col gap-1">
-            <p className="text-small text-attenue">{counterSame ? "Fourchette estimée, et ta contre-offre" : "Fourchette estimée"}</p>
+            <p className="text-small text-attenue">
+              {counterSame ? "Fourchette estimée, et ta contre-offre" : scenarios ? "Fourchette estimée, hors droits de publicité" : "Fourchette estimée"}
+            </p>
             <p className="figures text-5xl leading-none text-encre sm:text-6xl">{total}</p>
           </div>
         ) : null}
+
+        {scenarios ? <UsagePrices scenarios={scenarios} /> : null}
 
         {total && base ? (
           <div className="flex flex-col gap-2 border-l-2 border-marque pl-3 text-small" aria-label="Comment lire la fourchette">
@@ -318,6 +326,30 @@ export function Estimate({
         ) : null}
       </div>
     </Section>
+  );
+}
+
+// Mission #217 — le même travail, chiffré selon ce que la marque en fera
+// (lib/analysis/usage-scenarios.ts). Aucune ligne n'est mise en avant : aucune
+// n'est supposée.
+function UsagePrices({ scenarios }: { scenarios: UsageScenarios }) {
+  return (
+    <div data-usage-prices className="flex flex-col gap-2 text-small">
+      <p className="font-semibold text-encre">Ce que ça vaut selon ce que la marque en fera</p>
+      {scenarios.singleContent ? <p>Pour un seul contenu : la marque ne dit pas combien elle en veut.</p> : null}
+      <dl className="flex flex-col divide-y divide-filet border-y border-filet">
+        {scenarios.rows.map((row) => (
+          <div key={row.label} className="flex justify-between gap-4 py-2">
+            <dt className="text-encre">{row.label}</dt>
+            <dd className="text-right font-semibold whitespace-nowrap text-encre tabular-nums">{formatEurRange(row.low, row.high)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-attenue">
+        Une republication sur les comptes de la marque, sans publicité et jusqu&apos;à 12 mois, est déjà comprise dans
+        la première ligne.
+      </p>
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { priceKnown } from "@/lib/analysis/evaluability";
 import { isForeignCurrency } from "@/lib/analysis/normalize";
 import { formatNumber } from "@/lib/display";
 import { CURRENT_RATE_TABLE, type RateTable } from "@/lib/rates/tables";
@@ -485,7 +486,11 @@ export function computeEstimate(deal: Deal, profile: Profile = {}): ComputedEsti
 
   // Sans montant proposé, la fourchette reste calculée : c'est quand la marque
   // ne donne pas de budget que le créateur a le plus besoin d'un chiffre.
-  if (countFilledFields(deal) < MIN_FILLED_FIELDS) {
+  //
+  // Mission #217 — contenus ET prix écrits suffisent : « 2 TikToks, 300 € » ne
+  // remplit que deux champs, mais ce sont les deux qui se chiffrent.
+  const contentAndPrice = deal.deliverables.length > 0 && priceKnown(deal);
+  if (countFilledFields(deal) < MIN_FILLED_FIELDS && !contentAndPrice) {
     totalLow = null;
     totalHigh = null;
     assumptions.push("Trop peu d'informations dans l'offre pour donner une fourchette totale fiable.");

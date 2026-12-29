@@ -193,16 +193,21 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 
 ## CURRENT MISSION
 
-**#217 — l'offre courte sans diffusion, reproduite et non corrigée.**
+**#217 — l'offre courte sans diffusion est chiffrée, par usage et sans verdict.**
 
-- Une offre qui donne un montant et des contenus sans dire ce que la marque en
-  fera ressort « Informations insuffisantes ». **Deux verrous**, pas un :
-  `scopeKnown` (`lib/analysis/evaluability.ts`) exige un usage, et
-  `MIN_FILLED_FIELDS` (`lib/rates/engine.ts`) retire le total sous trois champs
-  remplis. Lever le premier seul ne rendrait pas de fourchette.
-- `tests/offre-courte-sans-usage.test.ts` décrit le comportement ACTUEL. Aucun
-  fichier de `lib/`, `app/` ou `components/` n'est touché : la suite attend la
-  décision de l'éditeur.
+- « 2 TikToks, 300 € » ressortait « Informations insuffisantes » : `scopeKnown`
+  exigeait un usage, et `MIN_FILLED_FIELDS` retirait le total sous trois champs
+  remplis. Les deux verrous sont levés pour ce cas, et pour lui seul.
+- **Nouvel état `usage_unknown`** (`lib/analysis/evaluability.ts`), affiché
+  « Offre à préciser ». Aucune migration : l'état vit dans le payload. Les
+  analyses déjà enregistrées « incomplete » ne changent pas.
+- **Prix par usage** : `lib/analysis/usage-scenarios.ts`, calculé à l'affichage
+  par le moteur ordinaire, jamais enregistré. Table et seuils inchangés.
+- **Aucun prix annoncé à la marque avant sa réponse** : ni contre-offre, ni
+  message, ni phrase de situation dans le fil (`lib/negotiation/pricing.ts`).
+- **Relance gratuite conservée** pour cet état ; CGV et FAQ reformulées. La date
+  des CGV est celle du 29/12 : à remettre au jour de la mise en ligne.
+- Reste « incomplete » : une offre sans usage ET sans montant. Décision 21.
 
 ## MISSION #216
 
