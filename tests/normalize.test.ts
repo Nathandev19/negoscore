@@ -110,8 +110,8 @@ describe("normalizeDeal", () => {
 });
 
 describe("composeAnalysis sur un deal normalisé", () => {
-  it("la fixture 22 quitte « incomplete » et tout lit la même donnée", () => {
-    expect(evaluability(POSTS_ON_OWN_ACCOUNT)).toBe("incomplete");
+  it("la fixture 22 quitte « usage_unknown » et tout lit la même donnée", () => {
+    expect(evaluability(POSTS_ON_OWN_ACCOUNT)).toBe("usage_unknown");
     const analysis = composeAnalysis(extraction(POSTS_ON_OWN_ACCOUNT));
     const normalized = normalizeDeal(POSTS_ON_OWN_ACCOUNT);
     // Périmètre et prix connus ; ses conditions ne le sont pas (mission #017).

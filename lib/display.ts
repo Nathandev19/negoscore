@@ -86,6 +86,7 @@ export function priceCapNote(percent: number, reason: PriceCapReason = "ratio"):
 export const EVALUABILITY_LABEL: Record<Exclude<Analysis["evaluability"], "complete">, string> = {
   unpriced: "Offre à chiffrer",
   terms_unknown: "Offre à préciser",
+  usage_unknown: "Offre à préciser",
   incomplete: "Informations insuffisantes",
 };
 

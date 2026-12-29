@@ -1,4 +1,5 @@
 import { composeAnalysis } from "@/lib/analysis/compose";
+import { opensRetry } from "@/lib/analysis/evaluability";
 import { messageCoverage, needsRewrite } from "@/lib/negotiation/coverage";
 import { rewriteMessage } from "@/lib/llm/message-rewrite";
 import { MAX_TEXT_LENGTH, TEXT_TRUNCATED_NOTE } from "@/lib/analysis/text";
@@ -425,7 +426,7 @@ export async function POST(request: Request) {
 
     // Offre illisible : le modèle n'a rien pu lire d'exploitable. Ce n'est pas
     // un résultat : rien n'est enregistré ni décompté, et on dit quoi faire.
-    if (result.extraction.input_quality.readable === false && analysis.evaluability === "incomplete") {
+    if (result.extraction.input_quality.readable === false && opensRetry(analysis.evaluability)) {
       await abandon();
       console.warn(JSON.stringify({ event: "analyse_unreadable", source, plan: entitlement.plan }));
       return fail(422, `${UNREADABLE_OFFER_MESSAGE[source]} ${rightNotUsed(entitlement.plan)}.`, { reason: "unreadable" });
@@ -627,7 +628,7 @@ export async function POST(request: Request) {
         meta: {
           latency_ms: result.latencyMs,
           confidence: analysis.confidence,
-          // Sans verdict, la bande est remplacée par l'état : « unpriced » ou « incomplete ».
+          // Sans verdict, la bande est remplacée par l'état : « unpriced », « incomplete »…
           score_band: analysis.score?.band ?? analysis.evaluability,
           has_price: analysis.deal.payment.amount_eur !== null,
           retry: retry !== null,

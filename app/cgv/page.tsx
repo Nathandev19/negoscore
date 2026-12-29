@@ -13,7 +13,7 @@ export const metadata: Metadata = publicPageMetadata("/cgv");
 // Textes fournis par l'éditeur, repris mot pour mot.
 export default function TermsPage() {
   return (
-    <LegalPage title="Conditions générales de vente" updated="16 septembre 2026">
+    <LegalPage title="Conditions générales de vente" updated="29 décembre 2026">
       {/* Mission #123 — QUI VEND, exactement.
           Sources : whop.com/seller-terms et whop.com/buyer-terms, lues le
           28/09. « Whop acts as merchant of record for the purpose of card
@@ -67,9 +67,9 @@ export default function TermsPage() {
           items={[
             `Gratuit : ${negotiations(NEGOTIATIONS.free)}, sans paiement.`,
             // Périmètre exact de lib/analysis/retry.ts : seule une analyse
-            // « incomplete » ouvre la relance, et la fenêtre vient de
-            // RETRY_WINDOW_DAYS (mission #061).
-            `Relance gratuite : une analyse qui n'a pas pu être chiffrée, parce que l'offre de la marque ne dit pas assez quels contenus elle demande ni ce qu'elle en fera, peut être relancée une fois, sur la même offre complétée, dans les ${RETRY_WINDOW_DAYS} jours suivant l'analyse, sans frais et sans décompter de négociation, quelle que soit la formule. Une offre sans montant ou sans conditions écrites, elle, est bien chiffrée : elle n'ouvre pas de relance.`,
+            // « incomplete » ou « usage_unknown » (#217) ouvre la relance, et la
+            // fenêtre vient de RETRY_WINDOW_DAYS (mission #061).
+            `Relance gratuite : une analyse qui n'a pas pu aller jusqu'au verdict, parce que l'offre de la marque ne dit pas quels contenus elle demande ou ce qu'elle en fera, peut être relancée une fois, sur la même offre complétée, dans les ${RETRY_WINDOW_DAYS} jours suivant l'analyse, sans frais et sans décompter de négociation, quelle que soit la formule. Quand les contenus et leur utilisation sont connus, une offre sans montant ou sans conditions écrites est chiffrée : elle n'ouvre pas de relance.`,
             // Prix pris dans la source unique (lib/billing/plans.ts) : le texte des
             // CGV ne peut pas diverger de ce qui est vendu.
             `Pack Deal : ${PRICE.pack} — ${negotiations(NEGOTIATIONS.pack)}, sans date d'expiration.`,

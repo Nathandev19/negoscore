@@ -51,8 +51,11 @@ const PAGES = [
   {
     chemin: "@/app/cgv/page",
     titre: "Conditions générales de vente",
-    date: "16 septembre 2026",
-    empreinte: "7b2a8c98cc0e6c1b",
+    // Mission #217 — la relance gratuite vaut aussi quand la création est
+    // chiffrée mais que l'usage manque. À la mise en ligne, la date doit être
+    // celle du jour.
+    date: "29 décembre 2026",
+    empreinte: "00fde08791890ac8",
   },
   {
     chemin: "@/app/mentions-legales/page",

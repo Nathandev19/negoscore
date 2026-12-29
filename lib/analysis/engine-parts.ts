@@ -19,6 +19,10 @@ export const UNPRICED_ASSUMPTION =
   "Fourchette indicative : elle est calculée à partir des contenus et des droits décrits dans l'offre. La marque n'a donné aucun montant, rien ne permet donc de la confronter à son budget.";
 export const TERMS_UNKNOWN_ASSUMPTION =
   "Conditions inconnues : l'offre ne précise pas assez la durée, le territoire, le délai de paiement, l'exclusivité, les droits cédés ou les révisions. La fourchette dit ce que valent les contenus demandés, pas si l'échange est équilibré.";
+// Vraie aussi quand l'offre demande déjà un supplément (exclusivité, rushs) :
+// elle ne dit pas « la création seule ».
+export const USAGE_UNKNOWN_ASSUMPTION =
+  "La marque ne dit pas ce qu'elle fera des contenus : cette fourchette ne compte que ce qui est écrit dans l'offre. Des droits de publicité s'y ajouteraient.";
 export const INCOMPLETE_ASSUMPTION =
   "Pas d'estimation : l'offre ne dit pas assez précisément ce qui est demandé pour être chiffrée.";
 
@@ -73,6 +77,7 @@ export function engineParts(
             ...extraAssumptions,
             ...(state === "unpriced" ? [UNPRICED_ASSUMPTION] : []),
             ...(state === "terms_unknown" ? [TERMS_UNKNOWN_ASSUMPTION] : []),
+            ...(state === "usage_unknown" ? [USAGE_UNKNOWN_ASSUMPTION] : []),
             ...computed.assumptions,
           ],
         };
@@ -83,7 +88,12 @@ export function engineParts(
     // Un verdict de qualité seulement quand l'offre est complète.
     score: state === "complete" ? computeScore(deal, estimate) : null,
     // La contre-offre ancre au-dessus de l'offre reçue, jamais sur le plancher.
-    counter: counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high),
+    // Usage inconnu : aucun montant à demander. Annoncer un prix calculé sur la
+    // seule création, c'est offrir la publicité si la marque en veut (#217).
+    counter:
+      state === "usage_unknown"
+        ? { low: null, high: null }
+        : counterOfferRange(deal.payment.amount_eur, estimate.total_low, estimate.total_high),
   };
 }
 

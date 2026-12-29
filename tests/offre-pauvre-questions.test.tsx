@@ -17,14 +17,16 @@ describe("offre de marque presque vide", () => {
   it("pose les questions manquantes dans le message réel, sans inventer de montant", () => {
     const analysis = composeAnalysis(sparse);
     const message = analysis.ready_to_send_message.text;
-    expect(analysis.evaluability).toBe("incomplete");
+    // Mission #217 : la création est chiffrée ; le message, lui, ne cite toujours
+    // aucun montant.
+    expect(analysis.evaluability).toBe("usage_unknown");
     expect([analysis.estimate.total_low, analysis.estimate.total_high, analysis.score,
-      analysis.counter_offer.amount_low, analysis.counter_offer.amount_high]).toEqual([null, null, null, null, null]);
+      analysis.counter_offer.amount_low, analysis.counter_offer.amount_high]).toEqual([100, 180, null, null, null]);
     for (const question of [
       "Qui écrit le script ?", "Qui fait le montage ?", "Les rushs bruts doivent-ils être fournis, et par qui ?",
       "Combien de révisions sont prévues ?", "Quelle est la date de livraison attendue ?", "Quel est le délai de paiement ?",
     ]) expect(message, question).toContain(question);
-    expect(message).not.toContain("100 €");
+    expect(message).not.toMatch(/€/);
     const html = renderToStaticMarkup(createElement(AnalysisResult, { analysis, unlockHref: "/connexion" }));
     expect(html).toContain("Ton message prêt à envoyer");
     expect(html).toContain("Qui fait le montage ?");

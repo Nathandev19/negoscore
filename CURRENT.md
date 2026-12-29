@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 22/11/2026 (mission #216).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #217).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -15,7 +15,7 @@ prestataire de paiement ou dans la base, et qui est daté et attribué comme tel
 Negoscore, application Next.js déployée sur Vercel, base Supabase, paiement
 Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 10 pages de
 prévisualisation `.dev.tsx`, 25 routes sous `/api`, 3 sous `/auth`, 43 fichiers
-de migration et 182 fichiers de test.
+de migration et 183 fichiers de test.
 
 **Deux environnements de test depuis la #201** (`vitest.config.mts`, projets
 `node` et `dom`) : les fichiers `*.dom.test.tsx` tournent sous jsdom avec
@@ -192,6 +192,24 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
     pouvait pas utiliser ce chiffre pour négocier sans en comprendre l'écart.
 
 ## CURRENT MISSION
+
+**#217 — l'offre courte sans diffusion est chiffrée, par usage et sans verdict.**
+
+- « 2 TikToks, 300 € » ressortait « Informations insuffisantes » : `scopeKnown`
+  exigeait un usage, et `MIN_FILLED_FIELDS` retirait le total sous trois champs
+  remplis. Les deux verrous sont levés pour ce cas, et pour lui seul.
+- **Nouvel état `usage_unknown`** (`lib/analysis/evaluability.ts`), affiché
+  « Offre à préciser ». Aucune migration : l'état vit dans le payload. Les
+  analyses déjà enregistrées « incomplete » ne changent pas.
+- **Prix par usage** : `lib/analysis/usage-scenarios.ts`, calculé à l'affichage
+  par le moteur ordinaire, jamais enregistré. Table et seuils inchangés.
+- **Aucun prix annoncé à la marque avant sa réponse** : ni contre-offre, ni
+  message, ni phrase de situation dans le fil (`lib/negotiation/pricing.ts`).
+- **Relance gratuite conservée** pour cet état ; CGV et FAQ reformulées. La date
+  des CGV est celle du 29/12 : à remettre au jour de la mise en ligne.
+- Reste « incomplete » : une offre sans usage ET sans montant. Décision 21.
+
+## MISSION #216
 
 **#216 — le cluster des droits, construit sur les requêtes relevées.**
 

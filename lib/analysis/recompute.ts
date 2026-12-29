@@ -1,5 +1,5 @@
 import { engineParts, pricePhrase, topicImpact } from "@/lib/analysis/engine-parts";
-import { evaluability } from "@/lib/analysis/evaluability";
+import { evaluability, messageFromEngine } from "@/lib/analysis/evaluability";
 import type { ResultView } from "@/lib/analysis/lock";
 import { LEGACY_ENGINE_ASSUMPTIONS, type EstimateLine } from "@/lib/rates/engine";
 import { rateTable } from "@/lib/rates/tables";
@@ -59,8 +59,8 @@ export function recomputeForTier<T extends ResultView>(analysis: T, tier: Tier):
   if (analysis.counter_offer) {
     next.counter_offer = { ...analysis.counter_offer, amount_low: after.counter.low, amount_high: after.counter.high };
   }
-  // Le message des conditions inconnues ne cite aucun prix.
-  if (analysis.ready_to_send_message && state !== "terms_unknown") {
+  // Un message écrit par le moteur ne cite aucun prix.
+  if (analysis.ready_to_send_message && !messageFromEngine(state)) {
     next.ready_to_send_message = {
       ...analysis.ready_to_send_message,
       text: analysis.ready_to_send_message.text.replaceAll(pricePhrase(language, before.counter), pricePhrase(language, after.counter)),

@@ -24,6 +24,8 @@ export type VerdictForm =
   | "complete_above"
   | "complete_above_poor_terms"
   | "unpriced"
+  | "usage_unknown"
+  | "usage_unknown_below"
   | "incomplete"
   | "terms_unknown"
   | "terms_unknown_far_below";
@@ -83,6 +85,14 @@ export function verdictForm(analysis: VerdictInput): VerdictForm {
     // Seulement l'argent : une valeur en produits n'est pas « proposée » en euros.
     const amount = analysis.deal.payment.amount_eur;
     return amount !== null && low !== null && farBelow(amount, low) ? "terms_unknown_far_below" : "terms_unknown";
+  }
+  if (analysis.evaluability === "usage_unknown") {
+    // Mission #217 — la seule certitude possible sans connaître l'usage : sous
+    // le bas de la CRÉATION (base_low, pas le total), le montant est trop bas
+    // quelle que soit la réponse de la marque. Au-dessus, on n'affirme rien.
+    const offer = offered(analysis.deal);
+    const floor = analysis.estimate.base_low;
+    return offer !== null && floor !== null && offer.value < floor ? "usage_unknown_below" : "usage_unknown";
   }
   if (analysis.evaluability !== "complete") return analysis.evaluability;
   const offer = offered(analysis.deal);
@@ -146,6 +156,13 @@ function sentence(analysis: VerdictInput): string {
   }
 
   const offer = offered(analysis.deal);
+  if (form === "usage_unknown" || form === "usage_unknown_below") {
+    const paid = offer === null ? "Montant proposé" : `${formatEur(offer.value)}${offer.inKind ? " en produits" : ""} proposés`;
+    if (form === "usage_unknown") return `${paid}, mais la marque ne dit pas ce qu'elle fera des contenus. Le prix dépend de sa réponse.`;
+    return hasUnknownQuantity(analysis.deal)
+      ? `${paid}. C'est moins que la création d'un seul contenu, avant tout droit de publicité.`
+      : `${paid}. C'est moins que la création seule, avant tout droit de publicité.`;
+  }
   const { total_low: low, total_high: high } = analysis.estimate;
   // « complete » sans montant ne se produit pas (le moteur chiffre toute offre
   // complète) ; on ne dit alors que ce qui est sûr.

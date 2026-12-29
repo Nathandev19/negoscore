@@ -1,4 +1,5 @@
 import { pricePhrase } from "@/lib/analysis/engine-parts";
+import { messageFromEngine } from "@/lib/analysis/evaluability";
 import { PRICE_PLACEHOLDER } from "@/lib/llm/prompt";
 import { allowedNumbers } from "@/lib/negotiation/message";
 import { topicsOf } from "@/lib/negotiation/topics";
@@ -172,13 +173,13 @@ export function completeMessage(
 //
 // Oui quand le message que le MODÈLE a écrit ne couvrait pas tout : c'est le
 // texte d'origine qu'on juge, pas celui que composeAnalysis a déjà complété.
-// Les deux états sans chiffrage gardent le message du moteur, qui demande déjà
+// Les états dont le moteur écrit le message le gardent, qui demande déjà
 // ce qui manque : rien à réécrire.
 export function needsRewrite(
   extraction: { ready_to_send_message: { text: string } },
   analysis: Pick<Analysis, "evaluability" | "negotiate" | "counter_offer">,
 ): boolean {
-  if (analysis.evaluability === "incomplete" || analysis.evaluability === "terms_unknown") return false;
+  if (messageFromEngine(analysis.evaluability)) return false;
   // Le texte brut du modèle porte le marqueur, pas encore le montant : un
   // marqueur présent VAUT la fourchette, c'est composeAnalysis qui l'écrira.
   const bounds = [analysis.counter_offer.amount_low, analysis.counter_offer.amount_high].filter((value) => value !== null);

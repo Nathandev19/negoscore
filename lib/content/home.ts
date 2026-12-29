@@ -93,7 +93,7 @@ export const FAQ = [
   {
     question: "Combien ça coûte ?",
     // Relance gratuite d'une analyse incomplète : mission #043, FAQ corrigée en #046.
-    answer: `Ta première négociation est gratuite. Si l'analyse ressort incomplète parce que le message de la marque ne dit pas assez ce qu'elle demande, tu peux la relancer gratuitement une fois, dans les ${RETRY_WINDOW_DAYS} jours, avec les précisions obtenues, sans que ça compte comme une négociation de plus. Ensuite : ${PLANS_TEXT}. ${MENTION_TTC}`,
+    answer: `Ta première négociation est gratuite. Si l'analyse s'arrête avant le verdict parce que le message de la marque ne dit pas ce qu'elle demande ou ce qu'elle fera des contenus, tu peux la relancer gratuitement une fois, dans les ${RETRY_WINDOW_DAYS} jours, avec les précisions obtenues, sans que ça compte comme une négociation de plus. Ensuite : ${PLANS_TEXT}. ${MENTION_TTC}`,
   },
 ] as const;
 

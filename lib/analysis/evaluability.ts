@@ -8,8 +8,10 @@ import type { Analysis } from "@/lib/schema";
 //   complete       périmètre, prix et conditions connus → score et estimation habituels
 //   terms_unknown  périmètre et prix connus, conditions inconnues
 //                  → estimation comparée au montant proposé, aucun verdict
+//   usage_unknown  contenus et prix connus, rien sur ce que la marque en fera
+//                  → création chiffrée et prix par usage, aucun verdict (#217)
 //   unpriced       périmètre connu, prix inconnu → estimation indicative, aucun verdict
-//   incomplete     périmètre inconnu             → ni score ni estimation
+//   incomplete     le reste : périmètre inconnu  → ni score ni estimation
 //
 // Le score ne pénalise que ce qui est écrit. Sans montant, il retombe vers 50,
 // « Deal correct » : d'où « unpriced ». Sans conditions, aucune pénalité ne
@@ -36,6 +38,14 @@ export function scopeKnown(deal: Deal): boolean {
     deal.deliverables.length > 0 &&
     (usage.organic || usage.paid_ads || usage.whitelisting || usage.spark_ads || usage.perpetual)
   );
+}
+
+// Mission #217 — « 2 TikToks, 300 € ça te va ? » : on sait ce qui est à
+// produire et ce que la marque paie, pas ce qu'elle en fera. La création se
+// chiffre ; le verdict, non : la même offre va de « Bon deal » à « Deal faible »
+// selon la réponse. Aucun usage n'est supposé (décision 20).
+function onlyUsageMissing(deal: Deal): boolean {
+  return deal.deliverables.length > 0 && priceKnown(deal) && !scopeKnown(deal);
 }
 
 // Prix connu : un montant ou une valeur de produits offerts est écrit.
@@ -89,9 +99,24 @@ export function termsKnown(deal: Deal): boolean {
 }
 
 export function evaluability(deal: Deal): Evaluability {
+  if (onlyUsageMissing(deal)) return "usage_unknown";
   if (!scopeKnown(deal)) return "incomplete";
   if (!priceKnown(deal)) return "unpriced";
   return termsKnown(deal) ? "complete" : "terms_unknown";
+}
+
+// États dont le message est écrit par le moteur, pas par le modèle : il demande
+// ce qui manque et ne cite aucun prix. Rien à compléter, à réécrire ni à
+// recalculer dedans.
+export function messageFromEngine(state: Evaluability): boolean {
+  return state === "incomplete" || state === "usage_unknown" || state === "terms_unknown";
+}
+
+// États qui ouvrent la relance gratuite (lib/analysis/retry.ts, CGV). Une offre
+// sans usage l'ouvrait déjà quand elle ressortait « incomplete » : mieux la
+// chiffrer ne la retire pas (mission #217).
+export function opensRetry(state: string | null): boolean {
+  return state === "incomplete" || state === "usage_unknown";
 }
 
 // Manques déterministes du périmètre et du prix, dans l'ordre du deal.

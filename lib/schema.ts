@@ -2,11 +2,12 @@ import { z } from "zod";
 
 export const analysisSchema = z.object({
   schema_version: z.string(),
-  // Ajouté en 1.1 (voir lib/analysis/evaluability.ts), « terms_unknown » en 1.2.
+  // Ajouté en 1.1 (voir lib/analysis/evaluability.ts), « terms_unknown » en 1.2,
+  // « usage_unknown » en mission #217.
   // Une analyse 1.0 n'a pas ce champ : elle a été produite quand toute offre
   // recevait un score, elle est donc relue comme « complete » et s'affiche
   // comme avant. Une analyse 1.1 garde l'état sous lequel elle a été produite.
-  evaluability: z.enum(["complete", "terms_unknown", "unpriced", "incomplete"]).default("complete"),
+  evaluability: z.enum(["complete", "terms_unknown", "usage_unknown", "unpriced", "incomplete"]).default("complete"),
   // Niveau avec lequel la fourchette a été calculée (mission #039, schéma 1.4).
   // Une analyse antérieure n'a pas ce champ : elle a été calculée au niveau
   // « confirmed », le seul utilisé jusque-là. Valeur écrite en dur, et non le

@@ -1,6 +1,6 @@
 import { toneLabel } from "@/lib/tone";
 import { engineParts, pricePhrase, topicImpact } from "@/lib/analysis/engine-parts";
-import { addMissingBriefQuestions, evaluability, incompleteRequestMessage, termsRequestMessage } from "@/lib/analysis/evaluability";
+import { addMissingBriefQuestions, evaluability, incompleteRequestMessage, messageFromEngine, termsRequestMessage } from "@/lib/analysis/evaluability";
 import { normalizeDeal } from "@/lib/analysis/normalize";
 import { computeEscalation } from "@/lib/legal/escalate";
 import { computeFrLegal } from "@/lib/legal/fr";
@@ -11,7 +11,7 @@ import { isFarAboveOffer, type EstimateLine } from "@/lib/rates/engine";
 import { DEFAULT_TIER, type Tier } from "@/lib/rates/tier";
 import { analysisSchema, type Analysis } from "@/lib/schema";
 
-export { INCOMPLETE_ASSUMPTION, TERMS_UNKNOWN_ASSUMPTION, UNPRICED_ASSUMPTION } from "@/lib/analysis/engine-parts";
+export { INCOMPLETE_ASSUMPTION, TERMS_UNKNOWN_ASSUMPTION, UNPRICED_ASSUMPTION, USAGE_UNKNOWN_ASSUMPTION } from "@/lib/analysis/engine-parts";
 
 // 1.4 : niveau de calcul (profile_tier) et sujet des points à négocier (mission #039).
 export const SCHEMA_VERSION = "1.4";
@@ -72,10 +72,10 @@ export function composeAnalysis(extraction: Extraction, options: ComposeOptions 
     },
     ready_to_send_message: {
       tone: toneLabel(extraction.ready_to_send_message.tone),
-      // Offre incomplète ou aux conditions inconnues : aucun tarif annoncé, le
+      // Offre incomplète, à l'usage ou aux conditions inconnus : aucun tarif annoncé, le
       // message demande ce qui manque pour pouvoir juger.
       text:
-        state === "incomplete"
+        state === "incomplete" || state === "usage_unknown"
           ? incompleteRequestMessage(deal, extraction.language)
           : state === "terms_unknown"
             ? termsRequestMessage(deal, extraction.language)
@@ -96,9 +96,9 @@ export function composeAnalysis(extraction: Extraction, options: ComposeOptions 
   // (app/api/analyse/route.ts) ; ici, c'est le filet qui ne laisse jamais
   // partir un message qui oublie ce qui est en jeu.
   //
-  // Les deux états sans chiffrage gardent leur message écrit par le moteur :
+  // Les états sans verdict sur le prix gardent leur message écrit par le moteur :
   // il demande déjà exactement ce qui manque pour pouvoir juger.
-  if (state !== "incomplete" && state !== "terms_unknown") {
+  if (!messageFromEngine(state)) {
     analysis.ready_to_send_message.text = completeMessage(analysis, analysis.ready_to_send_message.text);
     analysis.ready_to_send_message.text = addMissingBriefQuestions(analysis.ready_to_send_message.text, deal, extraction.language);
   }
