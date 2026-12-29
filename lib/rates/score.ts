@@ -24,8 +24,8 @@ type Score = NonNullable<Analysis["score"]>;
 // 18 points sur 30 au plancher de la fourchette. La fourchette dit ce que valent
 // les droits demandés : être payé à sa borne basse, c'est ne pas être floué, pas
 // être bien payé. Sans autre ajustement, le plancher donne 68, encore « Deal
-// correct » ; il faut un prix plus haut dans la fourchette, ou de bonnes
-// conditions (paiement rapide, usage organique), pour passer « Bon deal ». Avec
+// correct » ; il faut un prix au moins dans le tiers médian de la fourchette
+// pour passer « Bon deal » (WITHIN_RANGE_CAPS, mission #109). Avec
 // 30 points dès le plancher, le juste minimum serait noté comme une excellente
 // offre et il n'y aurait plus rien à négocier sur le prix.
 //
@@ -101,7 +101,7 @@ export function hasUnknownQuantity(deal: Deal): boolean {
 // soient ses autres qualités.
 //   r < 0,40          → 29 au plus (« Mauvais deal »)
 //   0,40 ≤ r < 0,60   → 39 au plus (« Deal faible »)
-//   0,60 ≤ r < 0,85   → 59 au plus (« Deal correct »)
+//   0,60 ≤ r < 0,85   → 59 au plus (« Deal faible », imposé par bandWithinRange)
 //   r ≥ 0,85          → aucun plafond
 // Sans fourchette exploitable (montant absent, borne basse absente ou nulle),
 // aucun plafond prix : le score ne peut pas être comparé à un prix qui n'a pas
