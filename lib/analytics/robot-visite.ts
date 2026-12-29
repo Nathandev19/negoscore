@@ -110,7 +110,14 @@ const HUMAIN: VerdictVisite = { robot: false, reason: null, agent_signature: nul
 // Cette règle attrape la contrefaçon négligente, qui est celle du constat ;
 // elle ne prétend pas attraper la contrefaçon soignée. D'où le point 5 de la
 // mission : le classement est AFFICHÉ et RÉVISABLE, pas définitif.
-const CHROMIUM = /\bChrome\/|\bChromium\/|\bCriOS\/|\bEdg(iOS|A|)\//i;
+//
+// Mission #225 — CriOS ET EdgiOS N'EN SONT PAS. Chrome et Edge sur iPhone et
+// iPad tournent sur le moteur de Safari, qui n'implémente pas les indices
+// client (données MDN : Sec-CH-UA absent de Safari iOS) mais envoie bien
+// sec-fetch-dest depuis iOS 16.4. La règle classait donc robot CHAQUE visite
+// de ces navigateurs. Un robot qui se ferait passer pour eux passe : même
+// prix, et même bon côté, que pour les navigateurs intégrés ci-dessous.
+const CHROMIUM = /\bChrome\/|\bChromium\/|\bEdgA?\//i;
 
 // LES NAVIGATEURS INTÉGRÉS SONT HORS DE CETTE RÈGLE, et c'est le garde-fou le
 // plus important du fichier.

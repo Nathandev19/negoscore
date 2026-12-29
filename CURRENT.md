@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 29/12/2026 (mission #224).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #225).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -200,6 +200,19 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
     pouvait pas utiliser ce chiffre pour négocier sans en comprendre l'écart.
 
 ## CURRENT MISSION
+
+**#225 — Chrome et Edge sur iPhone et iPad ne sont plus classés robots.**
+
+- La règle « Chrome sans indices client » (#213) visait aussi `CriOS` et
+  `EdgiOS`. Ces navigateurs tournent sur le moteur de Safari, qui n'envoie pas
+  ces indices (données de compatibilité MDN) : chacune de leurs visites était
+  retirée des visites humaines. Ils sortent de la règle.
+- **Non mesuré sur un vrai iPhone** : le classement est éprouvé sur des chaînes
+  d'agent, pas sur un appareil.
+- Aucune migration. Les lignes déjà classées ne sont pas réécrites, et le nombre
+  de visites iPhone écartées depuis la #213 est UNKNOWN depuis le dépôt.
+
+## MISSION #224
 
 **#224 — le relevé de départ d'un robot n'est plus compté comme une lecture.**
 
