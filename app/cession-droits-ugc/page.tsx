@@ -47,8 +47,8 @@ export default function RightsAssignmentPage() {
             vente : la marque ne te loue plus ta vidéo pour un usage et une durée, elle te l&apos;achète.
           </p>
           <p className="measure font-semibold text-encre">
-            La réponse courte : compte 100 à 200 % du prix de création, ajoutés par-dessus le tournage. C&apos;est la
-            ligne la plus chère de toutes.
+            La réponse courte : compte 100 à 200 % du prix de création, ajoutés par-dessus le tournage. Seule la
+            diffusion publicitaire à vie coûte plus cher.
           </p>
         </div>
 

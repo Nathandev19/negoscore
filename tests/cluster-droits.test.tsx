@@ -298,6 +298,13 @@ describe("2 — aucun chiffre qui ne vienne de la table fr-2026.4", () => {
     expect(PAGES["/cession-droits-ugc"]).toContain(pourcents(m.low, m.high));
   });
 
+  it("/cession-droits-ugc ne se dit pas la ligne la plus chère : la diffusion à vie l'est (mission #220)", () => {
+    const m = rates.multipliers;
+    expect(m.paid_ads_perpetual.high).toBeGreaterThan(m.ip_full_assignment.high);
+    expect(PAGES["/cession-droits-ugc"]).toContain("Seule la diffusion publicitaire à vie coûte plus cher");
+    expect(PAGES["/cession-droits-ugc"]).not.toContain("la plus chère de toutes");
+  });
+
   it("le sommaire des prix du pilier : chaque ligne vient d'un multiplicateur de la table", () => {
     const texte = PAGES[PILIER];
     const m = rates.multipliers;
