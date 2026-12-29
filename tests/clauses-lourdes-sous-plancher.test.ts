@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeAnalysis } from "@/lib/analysis/compose";
 import { baseExtraction } from "@/lib/fixtures/preview-states";
-import { priceFor, withCeiling } from "@/lib/negotiation/pricing";
-import { bandFor, bandWithinRange, RATIO_ZERO } from "@/lib/rates/score";
-import { CURRENT_RATE_TABLE } from "@/lib/rates/tables";
+import { bandFor, RATIO_ZERO } from "@/lib/rates/score";
 import { TIERS } from "@/lib/rates/tier";
 
 // Mission #221 — UN EURO DE PLUS NE FAIT PAS BAISSER LE VERDICT.
@@ -88,26 +86,5 @@ describe("à clauses égales, un montant plus haut ne donne jamais un verdict pl
         precedent = rang;
       }
     }
-  });
-});
-
-describe("la carte d'un plafond annoncé (« jusqu'à X € »)", () => {
-  const chiffrage = (montant: number, clauses: Clauses) => priceFor(offre(montant, clauses).deal as never, "starter", CURRENT_RATE_TABLE);
-
-  it("clauses lourdes : « mauvais » sous le plancher aussi", () => {
-    const base = chiffrage(400, "lourdes");
-    expect(base.total_low).toBe(700);
-    expect(withCeiling(base, 699).band).toBe("bad");
-    expect(withCeiling(base, 700).band).toBe("bad");
-  });
-
-  it("note plafonnée par un premier prix très bas : le plafond annoncé reste jugé sur sa position", () => {
-    const low = chiffrage(100, "legeres").total_low as number;
-    const base = chiffrage(Math.floor(0.2 * low), "legeres");
-    expect(base.score).toBe(29);
-    // 29 vient du prix de départ, pas des clauses : ce n'est pas le cas tranché.
-    expect(bandWithinRange(base.score as number, Math.ceil(0.8 * low), low)).toBe("bad");
-    expect(withCeiling(base, Math.ceil(0.8 * low)).band).toBe("weak");
-    expect(withCeiling(base, Math.floor(0.3 * low)).band).toBe("bad");
   });
 });

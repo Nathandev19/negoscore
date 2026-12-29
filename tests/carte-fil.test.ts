@@ -95,20 +95,16 @@ describe("le chiffrage enregistré porte de quoi faire une carte", () => {
 
   it("le plafond annoncé devient le montant comparé, et la bande suit", () => {
     const base = priceFor(payload.deal_after, "confirmed", CURRENT_RATE_TABLE);
-    const avec = withCeiling(base, 900);
+    const avec = withCeiling(base, 900, payload.deal_after);
     expect(avec.compared).toBe(900);
     expect(avec.ceiling).toBe(true);
-    // La note ne bouge pas — elle dit ce que valent les TERMES. Seule la
-    // position du montant est réévaluée, par la garde de la #167.
-    expect(avec.score).toBe(base.score);
-    // Mission #221 — écrite en clair : la valeur est celle d'avant, mais la note
-    // est ici tirée vers le bas par le premier prix, pas par les seules clauses.
-    expect(base.score).toBeLessThan(30);
-    expect(base.compared).toBeLessThan(0.4 * base.total_low!);
-    expect(900).toBeLessThan(base.total_low!);
-    expect(avec.band).toBe("weak");
+    // Mission #222 — la note est celle des termes AVEC ce montant, comme si la
+    // marque l'avait écrit ferme. Avant, elle restait celle du premier prix.
+    const ferme = priceFor({ ...payload.deal_after, payment: { ...payload.deal_after.payment, amount_eur: 900 } }, "confirmed", CURRENT_RATE_TABLE);
+    expect([avec.score, avec.band]).toEqual([ferme.score, ferme.band]);
+    expect(avec.score).toBeGreaterThan(base.score!);
     // Et sans plafond, rien ne change.
-    expect(withCeiling(base, null)).toEqual(base);
+    expect(withCeiling(base, null, payload.deal_after)).toEqual(base);
   });
 
   it("LA CONCLUSION A SON CHIFFRAGE : c'est le cas qu'on a le plus envie de montrer", () => {
@@ -184,7 +180,7 @@ describe("la page et la route jugent la même chose", () => {
     { nom: "une conclusion chiffrée après deux tours", fil: filDe([payload, payload], conclusionDe(chiffrage)) },
     {
       nom: "un plafond annoncé",
-      fil: filDe([{ ...payload, pricing_after: withCeiling(chiffrage, 9000) }], null),
+      fil: filDe([{ ...payload, pricing_after: withCeiling(chiffrage, 9000, payload.deal_after) }], null),
     },
     { nom: "aucun tour", fil: filDe([], null) },
   ];

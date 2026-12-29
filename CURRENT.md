@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 29/12/2026 (mission #221).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #222).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -15,7 +15,7 @@ prestataire de paiement ou dans la base, et qui est daté et attribué comme tel
 Negoscore, application Next.js déployée sur Vercel, base Supabase, paiement
 Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 10 pages de
 prévisualisation `.dev.tsx`, 25 routes sous `/api`, 3 sous `/auth`, 43 fichiers
-de migration et 185 fichiers de test.
+de migration et 186 fichiers de test.
 
 **Deux environnements de test depuis la #201** (`vitest.config.mts`, projets
 `node` et `dom`) : les fichiers `*.dom.test.tsx` tournent sous jsdom avec
@@ -201,6 +201,21 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 
 ## CURRENT MISSION
 
+**#222 — la carte juge le « jusqu'à X € » qu'elle affiche.**
+
+- La carte d'une négociation affichait le plafond annoncé par la marque et
+  gardait la note de son premier prix. Sur 260 – 540 €, « jusqu'à 540 € » disait
+  « Mauvais » après un premier prix à 50 €. `withCeiling` calcule désormais la
+  note des termes AVEC ce montant, comme s'il était ferme. Décision 23.
+- Sans verdict avant, un plafond n'en ouvre un que là où un montant ferme
+  l'ouvrirait (`evaluability`) : usage et conditions connus.
+- Les termes ne bougent pas, la fourchette non plus, et la carte dit toujours
+  « à confirmer ». La page de résultat juge toujours les termes retenus.
+- Seuls les tours et conclusions enregistrés après cette mission changent : le
+  chiffrage est écrit avec le tour, jamais recalculé par la carte.
+
+## MISSION #221
+
 **#221 — des clauses très lourdes gardent « Mauvais deal » sous la fourchette.**
 
 - Sous le bas de la fourchette, `bandWithinRange` imposait « Deal faible » dès
@@ -212,9 +227,6 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
   jusqu'à 55 % du bas, contre 40 % avant.
 - Points, seuils, table et libellés inchangés. Les analyses enregistrées ne sont
   pas réécrites ; un changement de niveau ou un tour les recalcule.
-- **Reste ouvert** : plafond annoncé (« jusqu'à X € ») après un premier prix très
-  bas. `withCeiling` garde la note de ce premier prix : au-dessus du bas, la
-  carte dit « Mauvais ». Déjà le cas avant cette mission, non corrigé.
 
 ## MISSION #218
 

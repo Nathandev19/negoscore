@@ -455,8 +455,8 @@ export function processTurn(context: TurnContext, reading: TurnReading): TurnRes
   const surLaTable = conclusion?.offered ?? closing?.accept.offered ?? null;
   // Un tour qui ne change aucun terme n'a pas de « pricing_after » : c'est
   // « pricing_before » qui fait foi, et c'est donc lui qui porte le plafond.
-  const pricingAfterFinal = pricingAfter ? withCeiling(pricingAfter, surLaTable) : null;
-  const pricingBeforeFinal = pricingAfter ? pricingBefore : withCeiling(pricingBefore, surLaTable);
+  const pricingAfterFinal = pricingAfter ? withCeiling(pricingAfter, surLaTable, dealAfter) : null;
+  const pricingBeforeFinal = pricingAfter ? pricingBefore : withCeiling(pricingBefore, surLaTable, dealAfter);
 
   return {
     kind: "turn",
@@ -509,7 +509,7 @@ export function concludeNow(original: ResultView, previous: readonly TurnPayload
     // montant réellement sur la table. Une négociation conclue est le cas
     // qu'on a le plus envie de montrer : sans ce bloc, elle n'avait pas de
     // carte du tout.
-    pricing: withCeiling(pricing, offered),
+    pricing: withCeiling(pricing, offered, state.deal),
     conclusion: buildConclusion({
       deal: state.deal,
       asks: state.asks,

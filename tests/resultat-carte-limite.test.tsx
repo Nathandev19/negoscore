@@ -290,7 +290,7 @@ const chiffrage = (amount: number | null): Pricing => ({
 });
 
 const carteDe = (amount: number | null, offered: number | null) =>
-  verdictCardTexts(carteDepuisChiffrage(withCeiling(chiffrage(amount), offered), ligneOffreDuDeal(deal({}))));
+  verdictCardTexts(carteDepuisChiffrage(withCeiling(chiffrage(amount), offered, deal({})), ligneOffreDuDeal(deal({}))));
 
 describe("D — carte et message d'acceptation disent le même montant", () => {
   // Six états de négociation, du plus simple au plus retors.
