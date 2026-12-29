@@ -9,7 +9,7 @@
   const EFFETS = {
     monte: (el, p) => { el.style.opacity = borne(p * 2); el.style.transform = `translateY(${(1 - sortie(p)) * 70}px)`; },
     pop: (el, p) => { el.style.opacity = borne(p * 3); el.style.transform = `scale(${0.7 + 0.3 * rebond(p)})`; },
-    tampon: (el, p) => { el.style.opacity = borne(p * 4); el.style.transform = `scale(${1 + (1 - sortie(p)) * 0.9}) rotate(${-4 * sortie(p)}deg)`; },
+    tampon: (el, p) => { el.style.transformOrigin = "0 50%"; el.style.opacity = borne(p * 4); el.style.transform = `scale(${1 + (1 - sortie(p)) * 0.5}) rotate(${-4 * sortie(p)}deg)`; },
     fondu: (el, p) => { el.style.opacity = p; },
     largeur: (el, p) => { el.style.transform = `scaleX(${sortie(p)})`; },
     hauteur: (el, p) => { el.style.transform = `scaleY(${sortie(p)})`; },
