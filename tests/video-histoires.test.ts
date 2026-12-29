@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { dire, HISTOIRES } from "../video/histoires.ts";
+import { dire, HISTOIRES, soude, sousTitre } from "../video/histoires.ts";
 
 // Une vidéo publiée ne se corrige pas : ses chiffres doivent sortir du moteur,
 // et la voix doit dire ce que l'écran montre. HISTOIRES lève déjà une erreur
@@ -28,6 +28,11 @@ describe("les histoires filmées", () => {
     expect(ecran.voix.toLowerCase()).toContain(ecran.resultat.verdict.toLowerCase());
     expect(ecran.voix).toContain(ecran.reperes.verdict);
     expect(ecran.voix).toContain(ecran.reperes.prix);
+  });
+
+  it("le sous-titre redonne la voix en chiffres lisibles, sans couper un nombre de son unité", () => {
+    expect(sousTitre("Deal faible. Ça vaut entre 700 et 1770 euros.")).toBe("Deal faible. Ça vaut entre 700\u00a0et 1\u00a0770\u00a0€");
+    expect(soude("« À vie », 6 mois 😊")).toBe("«\u00a0À vie\u00a0», 6\u00a0mois\u00a0😊");
   });
 
   it("aucune fourchette n'est écrite à la main", () => {

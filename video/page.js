@@ -13,7 +13,7 @@ const vues = [...document.querySelectorAll("[data-page]")].map((el, n) => ({ el,
 window.poser = (t) => {
   dessiner(t);
   titre.style.display = t < titreJusqua ? "" : "none";
-  vues.forEach((v, n) => {
+  vues.forEach((v) => {
     const visible = t >= v.debut && t < v.fin;
     v.el.style.display = visible ? "" : "none";
     if (!visible) return;
@@ -32,8 +32,8 @@ window.poser = (t) => {
         e.style.opacity = a;
         e.style.transform = `scale(${1.25 - 0.25 * rebond(a)})`;
       } else {
-        // Le tout premier message est déjà là sur la première image.
-        const a = n === 0 && i === 0 ? 1 : borne((t - quand) / 0.22);
+        // Le premier message d'une page est là dès qu'elle s'affiche.
+        const a = i === 0 ? 1 : borne((t - quand) / 0.22);
         e.style.display = a > 0 ? "" : "none";
         e.style.transform = `scale(${0.6 + 0.4 * rebond(a)})`;
         e.style.opacity = borne(a * 3);

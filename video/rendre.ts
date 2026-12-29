@@ -1,11 +1,12 @@
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ouvrir } from "./chrome.ts";
-import { dire, HISTOIRES, type Histoire } from "./histoires.ts";
+import { dire, HISTOIRES, soude, sousTitre, type Histoire } from "./histoires.ts";
 import { bruit, HZ, poserSon } from "./son.ts";
 
 // GÉNÉRATEUR DES VIDÉOS VERTICALES (1080 × 1920, 30 images/s).
@@ -25,7 +26,8 @@ import { bruit, HZ, poserSon } from "./son.ts";
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const IPS = 30;
 const SAUT = 0.62;
-const VITESSE = 1.1;
+// Débit : un peu plus vif que la voix d'origine, sans dépasser ce qui se suit.
+const VITESSE = { min: 0.9, max: 1.1, lettresParSeconde: 21 };
 const SOUFFLE = 0.28;
 const MOTEURS = 4;
 
@@ -51,10 +53,11 @@ function executer(commande: string, args: string[], entree?: Buffer): Buffer {
   return r.stdout;
 }
 
-async function parler({ qui, texte }: Phrase, fichier: string): Promise<Parole> {
-  type Enregistre = { texte: string; voix: string; audio: string; debuts: number[] };
+async function parler({ qui, texte }: Phrase, dossier: string): Promise<Parole> {
+  type Enregistre = { texte: string; voix: string; audio: string; debuts: number[]; fins: number[] };
+  // Rangée par voix et par texte : une phrase déjà payée sert à toutes les histoires.
+  const fichier = path.join(dossier, `voix-${createHash("sha1").update(`${VOIX[qui]}|${texte}`).digest("hex").slice(0, 12)}.json`);
   let e: Enregistre | null = existsSync(fichier) ? JSON.parse(readFileSync(fichier, "utf8")) : null;
-  if (e?.texte !== texte || e.voix !== VOIX[qui]) e = null;
   if (!e) {
     if (!process.argv.includes("--voix")) throw new Error(`Voix absente pour « ${texte} » : relancer avec --voix.`);
     const reponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOIX[qui]}/with-timestamps?output_format=mp3_44100_128`, {
@@ -66,10 +69,13 @@ async function parler({ qui, texte }: Phrase, fichier: string): Promise<Parole> 
     if (!reponse.ok) throw new Error(`ElevenLabs ${reponse.status} : ${await reponse.text()}`);
     const { audio_base64: audio, alignment } = await reponse.json();
     if (alignment.characters.join("") !== texte) throw new Error(`Voix mal calée sur « ${texte} ».`);
-    e = { texte, voix: VOIX[qui], audio, debuts: alignment.character_start_times_seconds };
+    e = { texte, voix: VOIX[qui], audio, debuts: alignment.character_start_times_seconds, fins: alignment.character_end_times_seconds };
     writeFileSync(fichier, JSON.stringify(e));
   }
-  const brut = executer("ffmpeg", ["-v", "error", "-i", "pipe:0", "-af", `atempo=${VITESSE}`, "-f", "f32le", "-ac", "1", "-ar", String(HZ), "pipe:1"], Buffer.from(e.audio, "base64"));
+  const { debuts, fins } = e;
+  const debit = texte.length / (fins.at(-1)! - debuts[0]);
+  const vitesse = Math.min(VITESSE.max, Math.max(VITESSE.min, VITESSE.lettresParSeconde / debit));
+  const brut = executer("ffmpeg", ["-v", "error", "-i", "pipe:0", "-af", `atempo=${vitesse}`, "-f", "f32le", "-ac", "1", "-ar", String(HZ), "pipe:1"], Buffer.from(e.audio, "base64"));
   const tout = new Float32Array(brut.buffer.slice(brut.byteOffset, brut.byteOffset + brut.length));
   const audible = (x: number) => Math.abs(x) > 0.008;
   const de = Math.max(0, tout.findIndex(audible) - 0.01 * HZ);
@@ -79,13 +85,12 @@ async function parler({ qui, texte }: Phrase, fichier: string): Promise<Parole> 
   const fortes = coupe.filter((x) => Math.abs(x) > 0.02);
   const force = Math.sqrt(fortes.reduce((s, x) => s + x * x, 0) / fortes.length);
   const son = coupe.map((x) => Math.max(-0.95, Math.min(0.95, (x * 0.13) / force)));
-  const { debuts } = e;
   return {
     son,
     quand(mot) {
       const ou = texte.indexOf(mot);
       if (ou < 0) throw new Error(`« ${mot} » n'est pas dans « ${texte} ».`);
-      return Math.max(0, debuts[ou] / VITESSE - de / HZ);
+      return Math.max(0, debuts[ou] / vitesse - de / HZ);
     },
   };
 }
@@ -94,7 +99,8 @@ async function parler({ qui, texte }: Phrase, fichier: string): Promise<Parole> 
 
 type Boite = { x: number; y: number; l: number; h: number };
 type Capture = { image: string; verdict?: Boite; prix?: Boite; bouton?: Boite };
-const TELEPHONE = { largeur: 390, hauteur: 700 };
+// `entete` : le bandeau du site, coupé pour laisser la place au sous-titre.
+const TELEPHONE = { largeur: 390, hauteur: 700, entete: 56 };
 
 async function capturer(histoire: Histoire, dossier: string, serveur: string): Promise<void> {
   const onglet = await ouvrir(TELEPHONE.largeur, TELEPHONE.hauteur, 3);
@@ -155,7 +161,7 @@ async function monter(histoire: Histoire, dossier: string) {
   const file = phrases.flatMap((l, i) => l.map((p, j) => ({ p, i, j })));
   const paroles: Parole[][] = phrases.map(() => []);
   await Promise.all([0, 1, 2].map(async () => {
-    for (let s = file.shift(); s; s = file.shift()) paroles[s.i][s.j] = await parler(s.p, path.join(dossier, `${histoire.id}-${s.i}-${s.j}.voix.json`));
+    for (let s = file.shift(); s; s = file.shift()) paroles[s.i][s.j] = await parler(s.p, dossier);
   }));
 
   const sons: Array<(p: Float32Array) => void> = [];
@@ -176,27 +182,28 @@ async function monter(histoire: Histoire, dossier: string) {
       page.forEach((m, j) => sons.push((p) => bruit[m.qui === "elle" ? "envoye" : "recu"](p, debuts[j] - 0.06)));
       if (i === 0) titreJusqua = debuts[2] - 0.1;
       html.push(`<div class="chat" data-page><div class="tete"><i>${histoire.avatar}</i><div>${echapper(histoire.marque)}<small>en ligne</small></div></div>${page
-        .map((m, j) => `<div class="message ${m.qui}" data-t="${debuts[j] - 0.08}"><b>${echapper(m.ecrit.replace(/\.$/, "")).replace(/ ([€!?»])/g, "\u00a0$1").replace(/« /g, "«\u00a0")}</b></div>`)
+        .map((m, j) => `<div class="message ${m.qui}" data-t="${debuts[j] - 0.08}"><b>${echapper(soude(m.ecrit.replace(/\.$/, "")))}</b></div>`)
         .join("")}</div>`);
       return;
     }
     sons.push((p) => bruit.ecran(p, debuts[0] - 0.25));
     const capture: Capture = JSON.parse(readFileSync(path.join(dossier, `${histoire.id}-${i}.json`), "utf8"));
     const k = 812 / TELEPHONE.largeur;
-    const cadre = (b: Boite, t: number, marge: number) => `<div class="cadre" data-t="${t}" style="left:${b.x * k - marge}px;top:${74 + b.y * k - marge}px;width:${b.l * k + 2 * marge}px;height:${b.h * k + 2 * marge}px"></div>`;
+    const haut = (y: number) => 74 + (y - TELEPHONE.entete) * k;
+    const cadre = (b: Boite, t: number, marge: number) => `<div class="cadre" data-t="${t}" style="left:${b.x * k - marge}px;top:${haut(b.y) - marge}px;width:${b.l * k + 2 * marge}px;height:${b.h * k + 2 * marge}px"></div>`;
     let gestes: string;
     if (page.ecran === "saisie") {
       clic = debuts[0] + paroles[i][0].son.length / HZ - 0.05;
       sons.push((p) => bruit.clic(p, clic));
       const b = capture.bouton!;
-      gestes = `<div class="doigt" data-t="0" style="left:${(b.x + b.l / 2) * k - 55}px;top:${74 + (b.y + b.h / 2) * k - 55}px"></div>`;
+      gestes = `<div class="doigt" data-t="0" style="left:${(b.x + b.l / 2) * k - 55}px;top:${haut(b.y + b.h / 2) - 55}px"></div>`;
     } else {
       const [verdict, prix] = [page.reperes.verdict, page.reperes.prix].map((mot) => debuts[0] + paroles[i][0].quand(mot));
       const bon = ["good", "excellent", "fair"].includes(page.resultat.analyse.score!.band);
       sons.push((p) => bruit[bon ? "gagne" : "perdu"](p, verdict));
       gestes = cadre(capture.verdict!, verdict, 14) + cadre(capture.prix!, prix, 8);
     }
-    html.push(`<div class="appli" data-page><div class="adresse">negoscore.fr</div><img src="${pathToFileURL(path.join(dossier, capture.image)).href}" alt="">${gestes}</div>`);
+    html.push(`<div class="outil" data-page><div class="appli"><div class="adresse">negoscore.fr</div><div class="vue"><img src="${pathToFileURL(path.join(dossier, capture.image)).href}" alt="" style="margin-top:${-TELEPHONE.entete * k}px"></div>${gestes}</div><div class="soustitre">${echapper(sousTitre(page.voix))}</div></div>`);
   });
   const duree = Math.round((horloge + 0.7) * IPS) / IPS;
   for (let t = SAUT; t < duree; t += SAUT) sons.push((p) => bruit.pas(p, t));
@@ -207,7 +214,7 @@ async function monter(histoire: Histoire, dossier: string) {
   for (let i = 0; i < fondu; i++) piste[piste.length - 1 - i] *= i / fondu;
 
   const plan = { pages, titreJusqua, clic, fond: { graine: histoire.graine, ciel: histoire.ciel, saut: SAUT, largeur: 540, hauteur: 960 } };
-  return { duree, piste, plan, corps: `<div class="titre">${echapper(histoire.titre)}</div>${html.join("")}` };
+  return { duree, piste, plan, corps: `<div class="titre">${echapper(soude(histoire.titre))}</div>${html.join("")}` };
 }
 
 type Montage = Awaited<ReturnType<typeof monter>>;
@@ -223,7 +230,7 @@ function ecrirePage(montage: Montage): string {
   writeFileSync(fichier, `<!doctype html><html lang="fr"><meta charset="utf-8">
     <style>${[500, 600, 700].map(police).join("")}${readFileSync(path.join(ICI, "style.css"), "utf8")}</style>
     <script type="importmap">{"imports":{"three":"${pathToFileURL(three).href}"}}</script>
-    <canvas></canvas><div class="mention"><span>Histoire inventée · estimation NegoScore, niveau « Je débute »</span></div>${montage.corps}
+    <canvas></canvas><div class="mention"><span>Histoire inventée · estimation niveau « Je débute »</span></div>${montage.corps}
     <script>window.PLAN = ${JSON.stringify(montage.plan)}</script><script type="module" src="page.js"></script></html>`);
   return fichier;
 }
@@ -277,7 +284,7 @@ async function filmer(histoire: Histoire, montage: Montage): Promise<void> {
   writeFileSync(path.join(dossier, "son.f32"), Buffer.from(montage.piste.buffer));
   const mp4 = path.join(sortie, `${histoire.id}.mp4`);
   executer("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", path.join(dossier, "liste.txt"), "-f", "f32le", "-ar", String(HZ), "-ac", "1", "-i", path.join(dossier, "son.f32"),
-    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-movflags", "+faststart", mp4]);
+    "-c:v", "copy", "-af", "loudnorm=I=-13:TP=-1.5:LRA=11,aresample=44100", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-movflags", "+faststart", mp4]);
   console.log(`${mp4} : ${montage.duree.toFixed(1)} s`);
 }
 

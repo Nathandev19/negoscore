@@ -62,6 +62,23 @@ export function dire(ecrit: string): string {
     .trim();
 }
 
+// Rien de ce qui va ensemble ne se coupe en fin de ligne : un nombre et ce qu'il
+// compte, une ponctuation double, un emoji et le mot qu'il suit.
+export function soude(texte: string): string {
+  return texte.replace(/ (?=[€%:!?»]|\p{Extended_Pictographic})|(?<=[«\d]) /gu, "\u00a0");
+}
+
+// Le sous-titre des écrans de l'outil : la vidéo se comprend sans le son.
+export function sousTitre(voix: string): string {
+  return soude(
+    voix
+      .replace(/(\d)(\d{3})(?!\d)/g, "$1 $2")
+      .replace(/ euros/g, " €")
+      .replace(/Négoscore/g, "NegoScore")
+      .replace(/\.$/, ""),
+  );
+}
+
 export type Message = { qui: "marque" | "elle"; ecrit: string; pause?: number };
 export type Ecran =
   | { ecran: "saisie"; texte: string; voix: string; pause?: number }
@@ -85,7 +102,7 @@ function mauvaiseConversation(): Histoire {
   const offre = resultat({ videos: 3, propose: 300, pub: "vie" }, "weak");
   const accord = resultat({ videos: 3, propose: 600, pub: 3 }, "good");
   return {
-    id: "1-mauvaise-conversation", titre: "La marque s’est trompée de conversation 💀", marque: "Marque skincare", avatar: "🧴", graine: 7, ciel: "jour",
+    id: "1-mauvaise-conversation", titre: "La marque s’est trompée de conversation 💀", marque: "Marque de skincare", avatar: "🧴", graine: 7, ciel: "jour",
     pages: [
       [M("Elle va accepter 300 €. Elles acceptent toutes 😂", 0.35), E("Pardon ?"), M("Oups. C'était pas pour toi."), E("Ça parlait de moi, là ?")],
       [M("Non non. Bref ! On te propose 3 vidéos TikTok pour 300 €. On garde les droits pub à vie 😊"), E("À vie ?"), M("C'est standard. Tout le monde signe."), E("Ok. Deux secondes.")],
@@ -119,9 +136,9 @@ function payeeEnVisibilite(): Histoire {
   const offre = resultat({ videos: 2, propose: 0, repost: 3, produit: 45 }, "bad");
   const accord = resultat({ videos: 2, propose: 200, repost: 3, produit: 45 }, "fair");
   return {
-    id: "2-payee-en-visibilite", titre: "La marque veut payer en visibilité 💀", marque: "Marque de bougies", avatar: "🕯️", graine: 31, ciel: "soir",
+    id: "2-payee-en-visibilite", titre: "Quoi répondre à « on te paye en visibilité » 💀", marque: "Marque de bougies", avatar: "🕯️", graine: 31, ciel: "soir",
     pages: [
-      [M("On a pas de budget. Mais on te paye en visibilité 😊", 0.35), E("Super. Mon propriétaire prend la visibilité ?"), M("On a une énorme communauté."), E("T'as 212 abonnés.", 0.45), M("213 maintenant 😊")],
+      [M("On a pas de budget. Mais on te paye en visibilité 😊", 0.35), E("Super. Mon propriétaire prend la visibilité ?"), M("On a une énorme communauté."), E("T'as 212 abonnés.", 0.45), M("213, tu viens de t'abonner 😊")],
       [E("C'est quoi, l'offre ?"), M("2 vidéos TikTok, et on t'offre une bougie à 45 €. On reposte pendant 3 mois."), E("Ok. Deux secondes.")],
       saisie("2 vidéos TikTok, et on t'offre une bougie à 45 €. On reposte pendant 3 mois."),
       premier(offre),
@@ -155,9 +172,9 @@ function laPageSept(): Histoire {
   const offre = resultat({ videos: 2, propose: 250, pub: 3, exclusivite: 12 }, "weak");
   const accord = resultat({ videos: 2, propose: 400, pub: 3 }, "good");
   return {
-    id: "4-la-page-sept", titre: "Elle a lu la page 7 du contrat 💀", marque: "Marque maquillage", avatar: "💄", graine: 93, ciel: "jour",
+    id: "4-la-page-sept", titre: "Ils avaient caché ça page 7 du contrat 💀", marque: "Marque de maquillage", avatar: "💄", graine: 93, ciel: "jour",
     pages: [
-      [M("Alors, c'est signé ? 😊", 0.3), E("Presque. C'est quoi, la page 7 ?", 0.45), M("Quelle page 7 ?"), E("« Aucune autre marque de maquillage pendant 12 mois. »", 0.5), M("Ah. D'habitude personne la lit 😅")],
+      [E("C'est quoi, la page 7 ?", 0.35), M("Quelle page 7 ?"), E("« Aucune autre marque de maquillage pendant 12 mois. »", 0.5), M("Ah. D'habitude personne la lit 😅")],
       [E("Redis-moi l'offre complète ?"), M("2 vidéos TikTok, 3 mois de pub, 250 €. Et 12 mois d'exclusivité."), E("Ok. Deux secondes.")],
       saisie("2 vidéos TikTok, 3 mois de pub, 250 €. Et 12 mois d'exclusivité."),
       premier(offre),

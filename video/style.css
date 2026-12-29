@@ -1,9 +1,9 @@
 * { box-sizing: border-box; margin: 0; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, "Noto Color Emoji", sans-serif; position: relative; }
 canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; image-rendering: pixelated; }
-.mention { position: absolute; top: 166px; left: 70px; width: 880px; text-align: center; }
-.mention span { display: inline-block; background: #0009; color: #fff; font-weight: 600; font-size: 27px; padding: 10px 24px; border-radius: 30px; }
-.titre { position: absolute; left: 70px; width: 880px; top: 960px; text-align: center; font-weight: 700; font-size: 78px; line-height: 1.14; color: #fff; -webkit-text-stroke: 16px #111; paint-order: stroke fill; }
+.mention { position: absolute; top: 160px; left: 70px; width: 880px; text-align: center; }
+.mention span { display: inline-block; background: #0009; color: #fff; font-weight: 600; font-size: 31px; padding: 9px 24px; border-radius: 30px; }
+.titre { position: absolute; left: 70px; width: 880px; top: 960px; text-align: center; font-weight: 700; font-size: 78px; line-height: 1.14; text-wrap: balance; color: #fff; -webkit-text-stroke: 16px #111; paint-order: stroke fill; }
 .chat { position: absolute; left: 70px; width: 880px; top: 238px; background: #17181cf2; border-radius: 44px; overflow: hidden; box-shadow: 0 24px 60px #0006; padding-bottom: 30px; }
 .tete { height: 132px; background: #24262c; display: flex; align-items: center; gap: 24px; padding: 0 34px; color: #fff; font-weight: 700; font-size: 40px; }
 .tete i { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(140deg, #ffb14d, #ff5f8f); display: grid; place-items: center; font-style: normal; font-size: 44px; }
@@ -13,7 +13,10 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; image-rend
 .message b { font-weight: 600; font-size: 46px; line-height: 1.24; padding: 22px 32px; border-radius: 38px; max-width: 700px; color: #fff; background: #383b44; text-wrap: pretty; }
 .message.elle b { background: #7a3cff; border-bottom-right-radius: 10px; }
 .message.marque b { border-bottom-left-radius: 10px; }
-.appli { position: absolute; left: 92px; width: 836px; top: 238px; height: 1272px; border-radius: 52px; border: 12px solid #101114; background: #101114; overflow: hidden; box-shadow: 0 24px 60px #0007; }
+.outil { position: absolute; left: 70px; width: 880px; top: 238px; height: 1300px; }
+.soustitre { position: absolute; top: 1164px; width: 880px; text-align: center; text-wrap: balance; font-weight: 700; font-size: 54px; line-height: 1.18; color: #fff; -webkit-text-stroke: 13px #111; paint-order: stroke fill; }
+.vue { overflow: hidden; }
+.appli { position: absolute; left: 22px; width: 836px; top: 0; height: 1140px; border-radius: 52px; border: 12px solid #101114; background: #101114; overflow: hidden; box-shadow: 0 24px 60px #0007; }
 .adresse { height: 74px; color: #fff; font-size: 34px; font-weight: 700; display: grid; place-items: center; padding-bottom: 8px; }
 .appli img { width: 812px; display: block; }
 .cadre { position: absolute; border: 9px solid #ff2e74; border-radius: 40px; }

@@ -246,6 +246,8 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 - `video/rendre.ts` (mode d'emploi en tête), `chrome.ts`, `monde.js`, `page.js`,
   `son.ts`, `style.css`. Les écrans de l'outil sont de vraies captures, prises
   sur `app/dev/tournage` (page de développement, absente du build).
+- Les écrans de l'outil portent un sous-titre (`sousTitre`) : l'histoire se suit
+  sans le son. Une réplique trop rapide est ralentie (`VITESSE`, `rendre.ts`).
 - Deux dépendances de développement, `three` et `@fontsource/inter`. Rien n'est
   importé par le site.
 - **Ni vidéo, ni voix, ni capture dans le dépôt** : le dossier de sortie doit
