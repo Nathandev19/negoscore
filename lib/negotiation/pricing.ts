@@ -4,7 +4,7 @@ import { evaluability } from "@/lib/analysis/evaluability";
 import type { ResultView } from "@/lib/analysis/lock";
 import { recomputeForTier } from "@/lib/analysis/recompute";
 import type { Deal, Pricing } from "@/lib/negotiation/types";
-import { bandWithinRange, comparedAmountOf } from "@/lib/rates/score";
+import { bandWithinRange, comparedAmountOf, RATIO_ZERO, WEAK_MIN_SCORE } from "@/lib/rates/score";
 import type { RateTable } from "@/lib/rates/tables";
 import type { Tier } from "@/lib/rates/tier";
 import type { Analysis } from "@/lib/schema";
@@ -72,13 +72,26 @@ export function priceFor(deal: Deal, tier: Tier, table: RateTable): Pricing {
 // La note ne bouge pas : elle dit ce que valent les TERMES, conditions
 // comprises. Seule la position du montant est réévaluée, par la garde de la
 // #167 — un montant sous le plancher ne peut pas porter « correct ».
+//
+// Mission #221 — une note sous 30 garde « mauvais » sous le plancher quand ce
+// sont les CLAUSES qui l'ont fait tomber. Quand les termes étaient eux-mêmes
+// payés sous 40 % du plancher, le prix y a pesé (aucun point, 29 au plus), et ce
+// prix n'est plus celui sur la table : la position du plafond décide seule,
+// comme avant.
+function noteFaceAuPlafond(pricing: Pricing, score: number, offered: number): number {
+  const { compared, total_low: low } = pricing;
+  if (compared === null || low === null) return score;
+  const baisseeParLePrix = compared < RATIO_ZERO * low;
+  return baisseeParLePrix && offered < low ? Math.max(score, WEAK_MIN_SCORE) : score;
+}
+
 export function withCeiling(pricing: Pricing, offered: number | null): Pricing {
   if (offered === null) return pricing;
   return {
     ...pricing,
     compared: offered,
     ceiling: true,
-    band: pricing.score === null ? null : bandWithinRange(pricing.score, offered, pricing.total_low),
+    band: pricing.score === null ? null : bandWithinRange(noteFaceAuPlafond(pricing, pricing.score, offered), offered, pricing.total_low),
   };
 }
 

@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 29/12/2026 (mission #218).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #221).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -15,7 +15,7 @@ prestataire de paiement ou dans la base, et qui est daté et attribué comme tel
 Negoscore, application Next.js déployée sur Vercel, base Supabase, paiement
 Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 10 pages de
 prévisualisation `.dev.tsx`, 25 routes sous `/api`, 3 sous `/auth`, 43 fichiers
-de migration et 184 fichiers de test.
+de migration et 185 fichiers de test.
 
 **Deux environnements de test depuis la #201** (`vitest.config.mts`, projets
 `node` et `dom`) : les fichiers `*.dom.test.tsx` tournent sous jsdom avec
@@ -63,7 +63,7 @@ de la section « Vérifié hors du dépôt ».
   seuils dans `bandFor` : Mauvais deal (0-29), Deal faible (30-49), Deal correct
   (50-69), Bon deal (70-84), Excellent deal (85 et plus). Le prix passe avant la
   note : sous le bas de la fourchette, `bandWithinRange` impose « Mauvais deal »
-  sous 40 % et « Deal faible » au-dessus. Trois libellés sans verdict, décidés
+  sous 40 % et « Deal faible » au mieux au-dessus (#221). Trois libellés sans verdict, décidés
   par `lib/analysis/evaluability.ts` : Offre à chiffrer, Offre à préciser,
   Informations insuffisantes.
 - **Relance gratuite** d'une analyse incomplète, une seule fois, dans les
@@ -200,6 +200,23 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
     pouvait pas utiliser ce chiffre pour négocier sans en comprendre l'écart.
 
 ## CURRENT MISSION
+
+**#221 — des clauses très lourdes gardent « Mauvais deal » sous la fourchette.**
+
+- Sous le bas de la fourchette, `bandWithinRange` imposait « Deal faible » dès
+  40 %, même avec une note sous 30 : 699 € disait « Deal faible », 700 €
+  « Mauvais deal » (700 – 1 260 €). Une note sous 30 dit désormais « Mauvais
+  deal » dans les deux cas. Décision 22.
+- **Portée** : toute note sous 30, donc aussi des clauses moins nombreuses
+  quand le prix est bas. Droits à vie et cession totale : « Mauvais deal »
+  jusqu'à 55 % du bas, contre 40 % avant.
+- Points, seuils, table et libellés inchangés. Les analyses enregistrées ne sont
+  pas réécrites ; un changement de niveau ou un tour les recalcule.
+- **Reste ouvert** : plafond annoncé (« jusqu'à X € ») après un premier prix très
+  bas. `withCeiling` garde la note de ce premier prix : au-dessus du bas, la
+  carte dit « Mauvais ». Déjà le cas avant cette mission, non corrigé.
+
+## MISSION #218
 
 **#218 — une durée d'exclusivité supposée se dit sur la ligne qu'elle chiffre.**
 

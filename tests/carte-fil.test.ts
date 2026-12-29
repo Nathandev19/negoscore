@@ -7,7 +7,6 @@ import { conclusionPayloadSchema, turnPayloadSchema } from "@/lib/negotiation/ty
 import type { Thread } from "@/lib/negotiation/store";
 import { loadScenarios, runScenario } from "@/lib/negotiation/scenarios";
 import { CURRENT_RATE_TABLE } from "@/lib/rates/tables";
-import { bandWithinRange } from "@/lib/rates/score";
 import { VERDICT_UN_MOT, verdictCardAvailable, verdictCardTexts } from "@/lib/share-card/verdict-card";
 import { carteDepuisChiffrage, carteDuFil, carteDuFilCharge, ligneOffreDuDeal } from "@/lib/share-card/verdict-data";
 import { projectionFil } from "./helpers/carte-projection";
@@ -102,7 +101,12 @@ describe("le chiffrage enregistré porte de quoi faire une carte", () => {
     // La note ne bouge pas — elle dit ce que valent les TERMES. Seule la
     // position du montant est réévaluée, par la garde de la #167.
     expect(avec.score).toBe(base.score);
-    expect(avec.band).toBe(bandWithinRange(base.score!, 900, base.total_low));
+    // Mission #221 — écrite en clair : la valeur est celle d'avant, mais la note
+    // est ici tirée vers le bas par le premier prix, pas par les seules clauses.
+    expect(base.score).toBeLessThan(30);
+    expect(base.compared).toBeLessThan(0.4 * base.total_low!);
+    expect(900).toBeLessThan(base.total_low!);
+    expect(avec.band).toBe("weak");
     // Et sans plafond, rien ne change.
     expect(withCeiling(base, null)).toEqual(base);
   });
