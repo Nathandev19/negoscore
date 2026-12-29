@@ -63,6 +63,43 @@ describe("LA REQUÊTE DU CONSTAT, REJOUÉE", () => {
   });
 });
 
+// Mission #224 — LE RELEVÉ DE DÉPART D'UN ROBOT DÉJÀ ÉCARTÉ À L'ARRIVÉE.
+//
+// Les en-têtes ci-dessous sont ceux d'un Chrome 159 maquillé, mesurés le
+// 29/12/2026 (tableau dans lib/analytics/robot-visite.ts) : rien à l'arrivée,
+// les vrais indices au départ.
+describe("LE PASSAGE DU 29/12, REJOUÉ : écarté à l'arrivée, compté au départ", () => {
+  const UA_EMPRUNTE = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36";
+  const arrivee = beacon({ "user-agent": UA_EMPRUNTE });
+  const depart = beacon({
+    "user-agent": UA_EMPRUNTE,
+    "sec-ch-ua": '"Chromium";v="159", "Not/A)Brand";v="8"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Linux"',
+  });
+
+  it("les deux formes d'agent sont celles relevées en production", () => {
+    expect(classerVisite(arrivee).agent_signature).toBe("chrome-159|android|mobile");
+    expect(classerVisite(depart).agent_signature).toBe("chrome-159|android|bureau");
+  });
+
+  it("LES EN-TÊTES DU DÉPART NE SUFFISENT PAS : c'est le défaut", () => {
+    expect(classerVisite(arrivee)).toMatchObject({ robot: true, reason: "sans_indices" });
+    expect(classerVisite(depart).robot).toBe(false);
+  });
+
+  it("CE QUE LA PAGE A CONSTATÉ À L'ARRIVÉE LE CLASSE, avec la même raison", () => {
+    expect(classerVisite(depart, true)).toMatchObject({ robot: true, reason: "sans_indices" });
+  });
+
+  it("les exemptions tiennent aussi au départ : Safari, navigateurs intégrés, mesure", () => {
+    const mesure = `${UA_CHROME} ${MEASURE_AGENT_TOKEN}`;
+    for (const userAgent of [UA_IPHONE, UA_INSTAGRAM, mesure]) {
+      expect(classerVisite(beacon({ "user-agent": userAgent, ...INDICES_REELS }), true).robot, userAgent).toBe(false);
+    }
+  });
+});
+
 describe("les cas légitimes ne sont pas cassés", () => {
   it("Safari iOS, qui n'implémente PAS les indices client, passe sur une sous-requête", () => {
     // Safari et Firefox n'implémentent pas les indices client : exiger
@@ -336,6 +373,16 @@ describe("la ligne écrite porte le verdict, et reste écrite", () => {
     await recordProductEvent({ event: "landing_view", attribution: { path: "/" } });
     expect(ecrites.lignes[0]).toMatchObject({ robot: false, robot_reason: null });
     expect(ecrites.lignes[0].agent_signature).toBe("chrome-141|windows|bureau");
+  });
+
+  it("LE CONSTAT DE LA PAGE CLASSE LA LIGNE, et n'y ajoute aucune colonne (#224)", async () => {
+    ecrites.entetes = { ...ecrites.entetes, ...INDICES_REELS };
+    await recordProductEvent({ event: "page_engagement", attribution: { path: "/" } });
+    await recordProductEvent({ event: "page_engagement", attribution: { path: "/" }, pageSansIndices: true });
+    const [ordinaire, maquillee] = ecrites.lignes;
+    expect(ordinaire).toMatchObject({ robot: false, robot_reason: null });
+    expect(maquillee).toMatchObject({ robot: true, robot_reason: "sans_indices", metadata: {} });
+    expect(Object.keys(maquillee).sort()).toEqual(Object.keys(ordinaire).sort());
   });
 
   it("L'EMPREINTE DE L'AGENT EST ÉCRITE MÊME POUR UN HUMAIN, et c'est elle qui tranche", async () => {

@@ -86,6 +86,11 @@ export const bodySchema = z.object({
   event: z.enum(PUBLIC_EVENTS),
   tier: z.enum(TIERS).optional(),
   engagement: engagementSchema.optional(),
+  // Mission #224 — la page a constaté, à l'arrivée, un navigateur sans indices
+  // client (lib/analytics/robot-visite.ts). Une seule valeur possible : la clé
+  // est absente pour tout navigateur ordinaire. Un corps forgé ne peut s'en
+  // servir que pour se classer robot lui-même.
+  sans_indices: z.literal(true).optional(),
   attribution: z.unknown().optional(),
 });
 
@@ -157,6 +162,7 @@ export async function POST(request: Request) {
     // Le relevé ne voyage QUE pour son événement : aucun autre ne peut
     // déposer de métadonnées par cette route.
     metadata: parsed.data.event === "page_engagement" ? parsed.data.engagement : undefined,
+    pageSansIndices: parsed.data.event === "page_engagement" && parsed.data.sans_indices === true,
   });
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }

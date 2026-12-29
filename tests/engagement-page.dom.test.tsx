@@ -239,6 +239,39 @@ describe("ce que le relevé contient", () => {
   });
 });
 
+// Mission #224 — mesuré sur Chrome 159 : sous un User-Agent d'emprunt,
+// `userAgentData.brands` est vide pendant la page et de nouveau plein à
+// `pagehide`.
+describe("un navigateur maquillé se reconnaît à l'arrivée", () => {
+  const poser = (value: unknown) => Object.defineProperty(navigator, "userAgentData", { value, configurable: true });
+  const PLEIN = { brands: [{ brand: "Chromium", version: "159" }], mobile: false, platform: "Linux" };
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "userAgentData");
+  });
+
+  it("LA LISTE EST LUE AU MONTAGE, avant que le maquillage tombe", () => {
+    brancherFetch();
+    poser({ brands: [], mobile: false, platform: "" });
+    render(<PageEngagement />);
+    poser(PLEIN);
+    window.dispatchEvent(new Event("pagehide"));
+    expect(envois[0].body.sans_indices).toBe(true);
+  });
+
+  it("L'ENVOI D'UNE PERSONNE NE PORTE RIEN DE PLUS : Chrome ordinaire, ou Safari", () => {
+    brancherFetch();
+    for (const donnees of [PLEIN, undefined]) {
+      envois.length = 0;
+      poser(donnees);
+      const { unmount } = render(<PageEngagement />);
+      window.dispatchEvent(new Event("pagehide"));
+      unmount();
+      expect(Object.keys(envois[0].body).sort()).toEqual(["attribution", "engagement", "event"]);
+    }
+  });
+});
+
 describe("le champ de collage, touché pour de vrai", () => {
   it("TAPER DANS LA ZONE signale le contact — le crochet est rebranché", async () => {
     // La batterie de mutation a montré que retirer `signalerChamp(current)` de

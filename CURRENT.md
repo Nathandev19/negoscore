@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 29/12/2026 (mission #222).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #224).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -200,6 +200,25 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
     pouvait pas utiliser ce chiffre pour négocier sans en comprendre l'écart.
 
 ## CURRENT MISSION
+
+**#224 — le relevé de départ d'un robot n'est plus compté comme une lecture.**
+
+- Le 29/12, des visites classées « Chrome sans indices client » laissaient un
+  `page_engagement` non classé : « Comportement en page » les comptait. Les deux
+  événements passaient par le même classement ; ce sont les en-têtes qui
+  changent. **Mesuré sur Chrome 159** : sous un User-Agent d'emprunt, les
+  indices manquent à l'arrivée et reviennent sur la requête de départ. Les deux
+  formes relevées en production (`android|mobile` puis `android|bureau`) sont
+  reproduites à l'identique.
+- La sonde lit `navigator.userAgentData` **au montage** : présent mais sans
+  aucune marque, elle joint `sans_indices` à son envoi. Même raison, mêmes
+  exemptions. L'envoi d'un navigateur ordinaire ne change pas.
+- **Aucune migration**, aucune colonne. Les lignes déjà écrites restent comme
+  elles sont : les relevés du 29/12 continuent de compter dans leurs périodes.
+- **UNKNOWN** : la méthode exacte des robots du 29/12. Une méthode de maquillage
+  qui remplirait `userAgentData` passerait encore.
+
+## MISSION #222
 
 **#222 — la carte juge le « jusqu'à X € » qu'elle affiche.**
 
