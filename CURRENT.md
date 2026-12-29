@@ -1,6 +1,6 @@
 # CURRENT
 
-**Dernière mise à jour : 29/12/2026 (mission #221).** Ce fichier se met à jour
+**Dernière mise à jour : 29/12/2026 (mission #223).** Ce fichier se met à jour
 **à chaque mission**. S'il décrit un état que le dépôt a dépassé, il nuit plus
 qu'il ne sert : deux versions avant celle-ci, il annonçait la mission #008
 alors que le journal git était à la #19x.
@@ -13,9 +13,9 @@ prestataire de paiement ou dans la base, et qui est daté et attribué comme tel
 ## CURRENT STATUS
 
 Negoscore, application Next.js déployée sur Vercel, base Supabase, paiement
-Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 10 pages de
+Whop, emails Resend. Le dépôt contient 34 pages `page.tsx`, 11 pages de
 prévisualisation `.dev.tsx`, 25 routes sous `/api`, 3 sous `/auth`, 43 fichiers
-de migration et 185 fichiers de test.
+de migration et 186 fichiers de test.
 
 **Deux environnements de test depuis la #201** (`vitest.config.mts`, projets
 `node` et `dom`) : les fichiers `*.dom.test.tsx` tournent sous jsdom avec
@@ -233,6 +233,23 @@ neuf à rester ouvert, et il est passé en blocage de lancement ci-dessus.
 - **Le message demande la date de fin** de l'exclusivité quand elle manque.
 - Table, seuils, schéma d'extraction, montants et verdicts inchangés.
 - UNKNOWN : lequel des deux chemins a produit le cas vu par l'éditeur le 07/12.
+
+## MISSION #223
+
+**#223 — le générateur des vidéos verticales vit dans le dépôt.**
+
+- Format validé par l'éditeur le 29/12/2026 : une histoire en messages, lue à
+  voix haute sur un fond de jeu calculé, où l'outil sert à répondre.
+- `video/histoires.ts` : les histoires, inventées et annoncées comme telles à
+  l'écran. **Fourchettes et verdicts sortent du moteur** ; un verdict qui
+  change arrête le rendu. La voix se déduit du texte affiché (`dire`).
+- `video/rendre.ts` (mode d'emploi en tête), `chrome.ts`, `monde.js`, `page.js`,
+  `son.ts`, `style.css`. Les écrans de l'outil sont de vraies captures, prises
+  sur `app/dev/tournage` (page de développement, absente du build).
+- Deux dépendances de développement, `three` et `@fontsource/inter`. Rien n'est
+  importé par le site.
+- **Ni vidéo, ni voix, ni capture dans le dépôt** : le dossier de sortie doit
+  être ailleurs, le script le refuse sinon.
 
 ## MISSION #217
 
