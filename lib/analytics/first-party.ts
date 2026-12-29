@@ -109,10 +109,10 @@ const CLASSIFIES = new Set<string>(ROBOT_CLASSIFIED_EVENTS);
 
 const NON_CLASSE: VerdictVisite = { robot: false, reason: null, agent_signature: null };
 
-async function verdictPour(event: ProductEventName): Promise<VerdictVisite> {
+async function verdictPour(event: ProductEventName, pageSansIndices: boolean): Promise<VerdictVisite> {
   if (!CLASSIFIES.has(event)) return NON_CLASSE;
   try {
-    return classerVisite(await headers());
+    return classerVisite(await headers(), pageSansIndices);
   } catch {
     // Hors contexte de requête (tâche planifiée, rattrapage) : aucun
     // navigateur, donc rien à classer. Jamais robot par défaut.
@@ -123,10 +123,13 @@ async function verdictPour(event: ProductEventName): Promise<VerdictVisite> {
 export async function recordProductEvent(input: {
   event: ProductEventName; userId?: string | null; attribution?: Attribution; entityType?: string | null;
   entityId?: string | null; metadata?: Record<string, string | number | boolean | null>; dedupeKey?: string | null;
+  // Mission #224 — ce que la page a constaté à l'arrivée. Sert au classement et
+  // n'est PAS écrit : seuls le verdict et sa raison entrent dans la ligne.
+  pageSansIndices?: boolean;
 }): Promise<void> {
   const a = parseAttribution(input.attribution);
   const referrerDomain = a.referrer_host == null ? null : normalizeReferrer(a.referrer_host, "");
-  const verdict = await verdictPour(input.event);
+  const verdict = await verdictPour(input.event, input.pageSansIndices ?? false);
   try {
     await withEnvironment((environment) =>
       insertEvent({

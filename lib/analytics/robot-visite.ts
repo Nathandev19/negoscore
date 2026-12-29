@@ -128,16 +128,41 @@ const CHROMIUM = /\bChrome\/|\bChromium\/|\bCriOS\/|\bEdg(iOS|A|)\//i;
 // un visiteur réel (lib/telemetry/tagged.ts).
 const INTEGRES: ReadonlySet<string> = new Set(["instagram", "tiktok"]);
 
-function sansIndicesClient(headers: Headers, userAgent: string): boolean {
+// ─── MISSION #224 : LE RELEVÉ DE DÉPART PORTE LES VRAIS INDICES DU ROBOT ───
+//
+// CONSTAT (29/12, /admin/evenements) : des visites marquées « Chrome sans
+// indices client », suivies d'un page_engagement NON marqué. Le bloc
+// « Comportement en page » les comptait donc comme des lecteurs, alors que la
+// tuile des visites les écartait.
+//
+// Les deux événements passaient pourtant par CETTE fonction. Ce sont les
+// en-têtes qui changent. Mesuré le 29/12/2026 sur Chrome 159 lancé avec un
+// User-Agent d'emprunt et piloté par Emulation.setUserAgentOverride :
+//
+//                         sec-ch-ua   sec-ch-ua-mobile   forme écrite
+//   à l'arrivée           ABSENT      ABSENT             chrome-159|android|mobile
+//   au départ (keepalive) présent     ?0                 chrome-159|android|bureau
+//
+// Ce sont exactement les deux formes relevées en production. Quand la page
+// est quittée, le maquillage tombe et la requête de départ part avec les
+// indices du vrai navigateur : la règle ci-dessus n'a plus rien à voir.
+//
+// LA PAGE, ELLE, LE SAIT À L'ARRIVÉE : navigator.userAgentData y existe mais
+// sa liste de marques est VIDE (elle en a au moins une sur un Chrome
+// ordinaire). La sonde relève ce fait au montage et le joint à son envoi ;
+// il arrive ici sous le nom `pageSansIndices`. C'est la même règle, lue au
+// moment où elle est lisible, avec les mêmes exemptions.
+function sansIndicesClient(headers: Headers, userAgent: string, pageSansIndices: boolean): boolean {
+  if (!CHROMIUM.test(userAgent)) return false;
+  if (INTEGRES.has(agentFamily(userAgent))) return false;
+  if (pageSansIndices) return true;
   const dest = headers.get("sec-fetch-dest");
   // Pas de sec-fetch-dest : navigateur ancien, ou navigation. On ne punit pas.
   if (!dest || dest === "document") return false;
-  if (!CHROMIUM.test(userAgent)) return false;
-  if (INTEGRES.has(agentFamily(userAgent))) return false;
   return headers.get("sec-ch-ua") === null;
 }
 
-export function classerVisite(headers: Headers): VerdictVisite {
+export function classerVisite(headers: Headers, pageSansIndices = false): VerdictVisite {
   const userAgent = headers.get("user-agent");
   const agent_signature = signatureAgent(headers, userAgent);
 
@@ -155,7 +180,7 @@ export function classerVisite(headers: Headers): VerdictVisite {
   // Un préchargement n'est personne qui regarde.
   const but = headers.get("sec-purpose") ?? headers.get("purpose") ?? "";
   if (/prefetch|prerender/i.test(but)) return { robot: true, reason: "prefetch", agent_signature };
-  if (sansIndicesClient(headers, userAgent)) return { robot: true, reason: "sans_indices", agent_signature };
+  if (sansIndicesClient(headers, userAgent, pageSansIndices)) return { robot: true, reason: "sans_indices", agent_signature };
   return { ...HUMAIN, agent_signature };
 }
 

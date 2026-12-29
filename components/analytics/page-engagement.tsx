@@ -69,6 +69,19 @@ import {
 // lecture serait invisible. `pageshow` avec `persisted` repart donc d'un
 // relevé neuf.
 
+// Mission #224 — UN NAVIGATEUR MAQUILLÉ SE VOIT À L'ARRIVÉE, PLUS AU DÉPART.
+//
+// Mesuré sur Chrome 159 : sous un User-Agent d'emprunt, `userAgentData`
+// existe mais ne nomme AUCUNE marque ; au moment de `pagehide`, le maquillage
+// est déjà tombé et la liste est de nouveau pleine. La lecture se fait donc au
+// montage. Le tableau complet est dans lib/analytics/robot-visite.ts.
+//
+// `userAgentData` ABSENT ne dit rien : Safari et Firefox ne l'ont pas.
+function sansIndicesALArrivee(): boolean {
+  const donnees = (navigator as Navigator & { userAgentData?: { brands?: unknown } }).userAgentData;
+  return Array.isArray(donnees?.brands) && donnees.brands.length === 0;
+}
+
 export function PageEngagement() {
   useEffect(() => {
     // Même refus que FirstPartyView, et le serveur revérifie DNT et Sec-GPC
@@ -78,6 +91,7 @@ export function PageEngagement() {
 
     let etat: EngagementState = nouvelEtat(Date.now());
     let frameDemandee = false;
+    const sansIndices = sansIndicesALArrivee();
 
     const envoyer = () => {
       if (etat.envoye) return;
@@ -98,6 +112,10 @@ export function PageEngagement() {
         body: JSON.stringify({
           event: "page_engagement",
           engagement: mesure(etat, Date.now()),
+          // Jointe seulement quand le navigateur est maquillé : l'envoi d'une
+          // personne ne porte rien de plus que ses tranches, comme l'annonce
+          // /confidentialite.
+          ...(sansIndices ? { sans_indices: true } : {}),
           attribution: currentAttribution(),
         }),
       }).catch(() => undefined);

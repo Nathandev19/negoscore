@@ -147,6 +147,24 @@ describe("ce qui est refusé", () => {
     });
   });
 
+  // Mission #224 — le constat de la page voyage jusqu'au classement, et
+  // jamais jusqu'aux métadonnées.
+  it("UNE PAGE SANS INDICES CLIENT LE DIT AU CLASSEMENT, pas à la base", async () => {
+    await envoyer(corps());
+    await envoyer(corps({ sans_indices: true }));
+    expect(state.ecrits.map((ecrit) => ecrit.pageSansIndices)).toEqual([false, true]);
+    expect(state.ecrits[1].metadata).toEqual(RELEVE);
+  });
+
+  it("ce constat n'a qu'une valeur, et ne vaut que pour le relevé de comportement", async () => {
+    for (const valeur of [false, "oui", 1]) {
+      expect((await envoyer(corps({ sans_indices: valeur }))).status, String(valeur)).toBe(400);
+    }
+    expect(state.ecrits).toEqual([]);
+    await envoyer({ event: "landing_view", sans_indices: true, attribution: { path: "/" } });
+    expect(state.ecrits[0].pageSansIndices).toBe(false);
+  });
+
   it("le refus de suivi est respecté, côté serveur", async () => {
     for (const entete of [{ dnt: "1" }, { "sec-gpc": "1" }] as Array<Record<string, string>>) {
       state.ecrits = [];
