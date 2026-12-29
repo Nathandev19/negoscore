@@ -1,3 +1,4 @@
+import { isDeducedExclusivity } from "@/lib/analysis/assumed-durations";
 import { engineParts, pricePhrase, topicImpact } from "@/lib/analysis/engine-parts";
 import { evaluability, messageFromEngine } from "@/lib/analysis/evaluability";
 import type { ResultView } from "@/lib/analysis/lock";
@@ -84,7 +85,14 @@ export function recomputeForDeal<T extends ResultView>(analysis: T, deal: Deal):
   const state = evaluability(deal);
   const before = engineParts(analysis.deal, analysis.evaluability, analysis.profile_tier, [], table);
   const engineWritten = new Set([...before.estimate.assumptions, ...LEGACY_ENGINE_ASSUMPTIONS]);
-  const extra = analysis.estimate.assumptions.filter((assumption) => !engineWritten.has(assumption));
+  // La déduction porte sur l'exclusivité d'origine : la marque l'a changée
+  // depuis, la phrase n'a plus d'objet (mission #218).
+  const sameExclusivity =
+    deal.exclusivity.present === analysis.deal.exclusivity.present &&
+    deal.exclusivity.duration_months === analysis.deal.exclusivity.duration_months;
+  const extra = analysis.estimate.assumptions.filter(
+    (assumption) => !engineWritten.has(assumption) && (sameExclusivity || !isDeducedExclusivity(assumption)),
+  );
   const after = engineParts(deal, state, analysis.profile_tier, extra, table);
   return {
     ...analysis,

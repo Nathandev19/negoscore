@@ -1,4 +1,5 @@
 import { toneLabel } from "@/lib/tone";
+import { deducedExclusivityNote, exclusivityEndUnknown } from "@/lib/analysis/assumed-durations";
 import { engineParts, pricePhrase, topicImpact } from "@/lib/analysis/engine-parts";
 import { addMissingBriefQuestions, evaluability, incompleteRequestMessage, messageFromEngine, termsRequestMessage } from "@/lib/analysis/evaluability";
 import { normalizeDeal } from "@/lib/analysis/normalize";
@@ -16,7 +17,9 @@ export { INCOMPLETE_ASSUMPTION, TERMS_UNKNOWN_ASSUMPTION, UNPRICED_ASSUMPTION, U
 // 1.4 : niveau de calcul (profile_tier) et sujet des points à négocier (mission #039).
 export const SCHEMA_VERSION = "1.4";
 
-type ComposeOptions = { extraAssumptions?: string[]; tier?: Tier };
+// offerText : le texte collé, quand il existe (ni photo, ni PDF). Lu par une
+// seule règle, celle de la durée d'exclusivité déduite (mission #218).
+type ComposeOptions = { extraAssumptions?: string[]; tier?: Tier; offerText?: string | null };
 
 // Assemble la sortie du modèle et les calculs déterministes en une analyse
 // conforme au schéma complet. Tous les montants viennent du moteur de tarifs.
@@ -25,7 +28,11 @@ export function composeAnalysis(extraction: Extraction, options: ComposeOptions 
   const deal = normalizeDeal(extraction.deal);
   const state = evaluability(deal);
   const tier = options.tier ?? DEFAULT_TIER;
-  const { estimate, lines, score, counter } = engineParts(deal, state, tier, options.extraAssumptions ?? []);
+  // Offre incomplète : rien n'est chiffré, il n'y a donc rien à signaler.
+  const deduced = state === "incomplete" ? null : deducedExclusivityNote(deal, options.offerText ?? null);
+  const extraAssumptions = [...(options.extraAssumptions ?? []), ...(deduced ? [deduced] : [])];
+  const { estimate, lines, score, counter } = engineParts(deal, state, tier, extraAssumptions);
+  const askExclusivityEnd = exclusivityEndUnknown(deal, extraAssumptions);
 
   const merged = mergeNegotiate(extraction.negotiate, lines);
   // Mission #116 — une offre à commission dit ce qu'il faut obtenir. Les points
@@ -76,9 +83,9 @@ export function composeAnalysis(extraction: Extraction, options: ComposeOptions 
       // message demande ce qui manque pour pouvoir juger.
       text:
         state === "incomplete" || state === "usage_unknown"
-          ? incompleteRequestMessage(deal, extraction.language)
+          ? incompleteRequestMessage(deal, extraction.language, askExclusivityEnd)
           : state === "terms_unknown"
-            ? termsRequestMessage(deal, extraction.language)
+            ? termsRequestMessage(deal, extraction.language, askExclusivityEnd)
             : extraction.ready_to_send_message.text.replaceAll(PRICE_PLACEHOLDER, pricePhrase(extraction.language, counter)),
     },
   };
@@ -100,7 +107,7 @@ export function composeAnalysis(extraction: Extraction, options: ComposeOptions 
   // il demande déjà exactement ce qui manque pour pouvoir juger.
   if (!messageFromEngine(state)) {
     analysis.ready_to_send_message.text = completeMessage(analysis, analysis.ready_to_send_message.text);
-    analysis.ready_to_send_message.text = addMissingBriefQuestions(analysis.ready_to_send_message.text, deal, extraction.language);
+    analysis.ready_to_send_message.text = addMissingBriefQuestions(analysis.ready_to_send_message.text, deal, extraction.language, askExclusivityEnd);
   }
 
   return analysisSchema.parse(analysis);

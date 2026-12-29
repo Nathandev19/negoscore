@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { isDeducedExclusivity } from "@/lib/analysis/assumed-durations";
 import sampleExtraction from "@/lib/fixtures/sample-extraction.json";
 import type { Extraction } from "@/lib/llm/prompt";
 import { tooManyOpenings } from "@/lib/content/vocabulaire";
@@ -196,6 +197,22 @@ beforeEach(() => {
   filet.allowed = true;
   filet.keys = [];
   filet.limits = [];
+});
+
+describe("mission #218 — la route confronte la durée d'exclusivité au texte collé", () => {
+  // Le modèle simulé rend toujours 3 mois d'exclusivité.
+  const assumptions = async (text: string) => {
+    expect((await post({ text, idempotencyKey: KEY })).status).toBe(200);
+    return (db.analyses[0].payload as { estimate: { assumptions: string[] } }).estimate.assumptions;
+  };
+
+  it("« pendant la durée du contrat » : la déduction est enregistrée avec l'analyse", async () => {
+    expect((await assumptions(`${OFFER} Exclusivité pendant la durée du contrat.`)).some(isDeducedExclusivity)).toBe(true);
+  });
+
+  it("« 3 mois d'exclusivité » : rien à signaler", async () => {
+    expect((await assumptions(`${OFFER} 3 mois d'exclusivité.`)).some(isDeducedExclusivity)).toBe(false);
+  });
 });
 
 describe("mission #102, partie B — le filet horaire ne compte que les ouvertures", () => {

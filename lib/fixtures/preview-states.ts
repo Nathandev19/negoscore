@@ -20,6 +20,7 @@ export const PREVIEW_STATES = [
   "quantite-inconnue",
   "prix-plafonne",
   "commission",
+  "exclusivite-supposee",
 ] as const;
 export type PreviewState = (typeof PREVIEW_STATES)[number];
 
@@ -100,6 +101,16 @@ export function previewAnalysis(state: PreviewState): { analysis: ResultView; un
         unlocked: true,
       };
     }
+    case "exclusivite-supposee":
+      // Mission #218 — « exclusivité pendant la durée du contrat » : demandée,
+      // sans nombre de mois. La ligne du chiffrage doit le dire.
+      return {
+        analysis: composeAnalysis({
+          ...base,
+          deal: { ...base.deal, exclusivity: { present: true, duration_months: null, category: "cosmétique" } },
+        }),
+        unlocked: true,
+      };
     case "prix-plafonne": {
       // Mission #050 : offre correcte sur tout le reste (droits limités, délai
       // court, pas d'exclusivité), mais payée un peu plus de la moitié du bas

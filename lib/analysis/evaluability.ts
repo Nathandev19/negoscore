@@ -275,9 +275,20 @@ function requestMessage(language: Analysis["language"], items: string[], intro: 
 // des champs absents, jamais du prix proposé ou du verdict. « raw_footage =
 // false » seul ne prouve pas que la marque a exclu les fichiers bruts : le
 // drapeau historique confondait silence et refus explicite.
-export function missingBriefQuestions(deal: Deal, language: Analysis["language"], includeKnownTermQuestions = true): string[] {
+//
+// askExclusivityEnd (mission #218) : une exclusivité demandée sans nombre de
+// mois. L'écran dit qu'on en a supposé un, le message demande le vrai.
+export function missingBriefQuestions(
+  deal: Deal,
+  language: Analysis["language"],
+  includeKnownTermQuestions = true,
+  askExclusivityEnd = false,
+): string[] {
   const fr = language === "fr";
   const questions: string[] = [];
+  if (askExclusivityEnd) {
+    questions.push(fr ? "À quelle date l'exclusivité prend-elle fin ?" : "On what date does the exclusivity end?");
+  }
   if (deal.script_by == null) questions.push(fr ? "Qui écrit le script ?" : "Who writes the script?");
   if (deal.editing_by == null) questions.push(fr ? "Qui fait le montage ?" : "Who edits the video?");
   if (!deal.raw_footage && deal.raw_footage_clarified !== true) {
@@ -293,8 +304,18 @@ export function missingBriefQuestions(deal: Deal, language: Analysis["language"]
   return questions;
 }
 
-export function addMissingBriefQuestions(message: string, deal: Deal, language: Analysis["language"]): string {
-  const questions = missingBriefQuestions(deal, language);
+// Le message du modèle parle déjà de la durée de l'exclusivité : la question
+// ferait doublon.
+const EXCLUSIVITY_LENGTH_RAISED =
+  /(?:exclusivit[ée]|exclusivity)[^.!?]{0,80}(?:dur[ée]e|combien|date|limit|mois|months?|how long|duration)|(?:dur[ée]e|combien|date|limit|mois|months?|how long|duration)[^.!?]{0,60}(?:exclusivit[ée]|exclusivity)/iu;
+
+export function addMissingBriefQuestions(
+  message: string,
+  deal: Deal,
+  language: Analysis["language"],
+  askExclusivityEnd = false,
+): string {
+  const questions = missingBriefQuestions(deal, language, true, askExclusivityEnd && !EXCLUSIVITY_LENGTH_RAISED.test(message));
   if (questions.length === 0) return message;
   const informal = /(?<!\p{L})(?:tu|te|ton|ta|tes)(?!\p{L})/iu.test(message);
   const intro = language === "en"
@@ -307,10 +328,10 @@ export function addMissingBriefQuestions(message: string, deal: Deal, language: 
 
 // Message pour une offre incomplète : aucun tarif, seulement les questions
 // nécessaires pour pouvoir chiffrer.
-export function incompleteRequestMessage(deal: Deal, language: Analysis["language"]): string {
+export function incompleteRequestMessage(deal: Deal, language: Analysis["language"], askExclusivityEnd = false): string {
   return requestMessage(
     language,
-    [...missingKeys(deal).map((key) => REQUEST_ITEM[language][key]), ...missingBriefQuestions(deal, language)],
+    [...missingKeys(deal).map((key) => REQUEST_ITEM[language][key]), ...missingBriefQuestions(deal, language, true, askExclusivityEnd)],
     {
       fr: "Merci pour votre message, cette collaboration m'intéresse. Avant de vous faire une proposition, pourriez-vous me préciser :",
       en: "Thank you for your message, I would be happy to discuss this collaboration. Before I send you a proposal, could you tell me:",
@@ -320,14 +341,14 @@ export function incompleteRequestMessage(deal: Deal, language: Analysis["languag
 
 // Message pour une offre aux conditions inconnues : aucun tarif, on demande
 // les conditions avant de pouvoir s'engager.
-export function termsRequestMessage(deal: Deal, language: Analysis["language"]): string {
+export function termsRequestMessage(deal: Deal, language: Analysis["language"], askExclusivityEnd = false): string {
   return requestMessage(
     language,
     [
       ...missingTermKeys(deal)
         .filter((key) => key !== "payment_terms" || deal.payment.schedule === null)
         .map((key) => TERM_REQUEST[language][key]),
-      ...missingBriefQuestions(deal, language, false),
+      ...missingBriefQuestions(deal, language, false, askExclusivityEnd),
     ],
     {
       fr: "Merci pour votre proposition, elle m'intéresse. Avant de confirmer, pourriez-vous me préciser les conditions de la collaboration :",
