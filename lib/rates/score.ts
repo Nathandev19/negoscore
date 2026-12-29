@@ -2,7 +2,8 @@ import { rangePosition } from "@/lib/analysis/anchoring";
 import type { Analysis } from "@/lib/schema";
 
 type Deal = Analysis["deal"];
-type Estimate = Analysis["estimate"];
+// Le score ne lit que la fourchette totale.
+type Estimate = Pick<Analysis["estimate"], "total_low" | "total_high">;
 // Le score calculé existe toujours ; c'est l'analyse qui peut ne pas en porter.
 type Score = NonNullable<Analysis["score"]>;
 
@@ -355,7 +356,7 @@ export function uncappedScore(deal: Deal, estimate: Estimate): Score {
 }
 
 // Première note de « Deal faible ».
-export const WEAK_MIN_SCORE = 30;
+const WEAK_MIN_SCORE = 30;
 
 export function bandFor(value: number): Score["band"] {
   if (value < WEAK_MIN_SCORE) return "bad";

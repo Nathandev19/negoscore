@@ -4,7 +4,7 @@ import { evaluability } from "@/lib/analysis/evaluability";
 import type { ResultView } from "@/lib/analysis/lock";
 import { recomputeForTier } from "@/lib/analysis/recompute";
 import type { Deal, Pricing } from "@/lib/negotiation/types";
-import { bandWithinRange, comparedAmountOf, RATIO_ZERO, WEAK_MIN_SCORE } from "@/lib/rates/score";
+import { comparedAmountOf, computeScore } from "@/lib/rates/score";
 import type { RateTable } from "@/lib/rates/tables";
 import type { Tier } from "@/lib/rates/tier";
 import type { Analysis } from "@/lib/schema";
@@ -69,30 +69,24 @@ export function priceFor(deal: Deal, tier: Tier, table: RateTable): Pricing {
 // doit affronter la fourchette. Sinon la carte annonce un nombre et en juge
 // un autre, le défaut même de la #167.
 //
-// La note ne bouge pas : elle dit ce que valent les TERMES, conditions
-// comprises. Seule la position du montant est réévaluée, par la garde de la
-// #167 — un montant sous le plancher ne peut pas porter « correct ».
+// Mission #222 — ET IL EST JUGÉ COMME UN MONTANT FERME (décision 23). La carte
+// affichait le plafond mais gardait la note du premier prix : mesuré sur
+// 260 – 540 €, « jusqu'à 540 € » disait « Mauvais » après un premier prix à
+// 50 €, « Faible » après 130 €, « Correct » après 273 €, et « Excellent » pour
+// un montant ferme de 540 €. La note est donc celle des termes AVEC ce montant,
+// clauses comprises. Les termes, eux, ne bougent pas (règle #081), et la carte
+// dit toujours « à confirmer ».
 //
-// Mission #221 — une note sous 30 garde « mauvais » sous le plancher quand ce
-// sont les CLAUSES qui l'ont fait tomber. Quand les termes étaient eux-mêmes
-// payés sous 40 % du plancher, le prix y a pesé (aucun point, 29 au plus), et ce
-// prix n'est plus celui sur la table : la position du plafond décide seule,
-// comme avant.
-function noteFaceAuPlafond(pricing: Pricing, score: number, offered: number): number {
-  const { compared, total_low: low } = pricing;
-  if (compared === null || low === null) return score;
-  const baisseeParLePrix = compared < RATIO_ZERO * low;
-  return baisseeParLePrix && offered < low ? Math.max(score, WEAK_MIN_SCORE) : score;
-}
-
-export function withCeiling(pricing: Pricing, offered: number | null): Pricing {
+// La fourchette n'est pas recalculée : c'est celle du chiffrage reçu, que la
+// carte affiche à côté.
+export function withCeiling(pricing: Pricing, offered: number | null, terms: Deal): Pricing {
   if (offered === null) return pricing;
-  return {
-    ...pricing,
-    compared: offered,
-    ceiling: true,
-    band: pricing.score === null ? null : bandWithinRange(noteFaceAuPlafond(pricing, pricing.score, offered), offered, pricing.total_low),
-  };
+  const deal: Deal = { ...terms, payment: { ...terms.payment, amount_eur: offered } };
+  // Sans verdict avant, un plafond n'en ouvre un que là où un montant ferme
+  // l'ouvrirait : usage et conditions connus.
+  const judged = pricing.score !== null || evaluability(deal) === "complete";
+  const score = judged ? computeScore(deal, pricing) : null;
+  return { ...pricing, ...verdictDe(score, deal), ceiling: true };
 }
 
 export function originPricing(original: ResultView, tier: Tier): Pricing {
