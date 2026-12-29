@@ -197,11 +197,13 @@ export function dealRecapRows(deal: Deal): RecapRow[] {
       ? {
           label: "Exclusivité",
           value: [
-            deal.exclusivity.duration_months !== null ? `${formatNumber(deal.exclusivity.duration_months)} mois` : null,
+            // Durée absente : dite, comme dans le fil (exclusivityLabel). « Oui »
+            // seul laissait croire que rien ne manquait (mission #218).
+            deal.exclusivity.duration_months !== null ? `${formatNumber(deal.exclusivity.duration_months)} mois` : "durée non précisée",
             deal.exclusivity.category,
           ]
             .filter(Boolean)
-            .join(", ") || "Oui",
+            .join(", "),
         }
       : null,
     deal.raw_footage ? { label: RAW_FOOTAGE_LABEL, value: "Inclus" } : null,

@@ -389,7 +389,7 @@ export async function POST(request: Request) {
     // Niveau mémorisé (compte, sinon cookie du navigateur, sinon défaut de la table) :
     // l'analyse est calculée et enregistrée à ce niveau, modifiable ensuite sur la page de résultat.
     const tier = await preferredTier(request, user);
-    let analysis = composeAnalysis(result.extraction, { extraAssumptions, tier });
+    let analysis = composeAnalysis(result.extraction, { extraAssumptions, tier, offerText: rawText });
 
     // Mission #115, A3 — le message doit porter ce que l'analyse a établi. Il
     // est déjà complété de façon déterministe par composeAnalysis ; avant d'en
@@ -404,7 +404,7 @@ export async function POST(request: Request) {
         const rewritten = await rewriteMessage(analysis);
         const second = composeAnalysis(
           { ...result.extraction, ready_to_send_message: { ...result.extraction.ready_to_send_message, text: rewritten.text } },
-          { extraAssumptions, tier },
+          { extraAssumptions, tier, offerText: rawText },
         );
         console.log(
           JSON.stringify({

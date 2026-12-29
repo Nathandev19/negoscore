@@ -40,6 +40,12 @@ type MultiplierKey = keyof RateTable["multipliers"];
 
 // Durée retenue quand la durée d'un droit n'est pas écrite.
 const ASSUMED_MONTHS = 3;
+// Hypothèses de durée, nommées ici pour que l'écran reconnaisse la ligne
+// qu'elles concernent (lib/analysis/assumed-durations.ts). Texte inchangé : les
+// analyses enregistrées le portent tel quel.
+export const PAID_ADS_DURATION_ASSUMPTION = `Durée des droits pub non précisée : ${ASSUMED_MONTHS} mois supposés.`;
+export const MONTHLY_RIGHTS_DURATION_ASSUMPTION = `Durée du whitelisting ou des Spark Ads non précisée : ${ASSUMED_MONTHS} mois supposés.`;
+export const EXCLUSIVITY_DURATION_ASSUMPTION = `Durée de l'exclusivité non précisée : ${ASSUMED_MONTHS} mois supposés.`;
 // Plafond de mois facturés pour un droit mensuel accordé à vie.
 const PERPETUAL_MONTHS_CAP = 12;
 const MIN_FILLED_FIELDS = 3;
@@ -277,7 +283,7 @@ export function computeEstimate(deal: Deal, profile: Profile = {}): ComputedEsti
       let months = usage.duration_months;
       if (months === null) {
         months = ASSUMED_MONTHS;
-        assumptions.push(`Durée des droits pub non précisée : ${ASSUMED_MONTHS} mois supposés.`);
+        assumptions.push(PAID_ADS_DURATION_ASSUMPTION);
       }
       if (months > 12) {
         assumptions.push("Droits pub de plus de 12 mois chiffrés comme 12 mois : le vrai prix est plus haut.");
@@ -322,7 +328,7 @@ export function computeEstimate(deal: Deal, profile: Profile = {}): ComputedEsti
     assumptions.push(
       usage.perpetual
         ? `Whitelisting ou Spark Ads à vie chiffrés sur ${formatNumber(monthlyRightMonths)} mois.`
-        : `Durée du whitelisting ou des Spark Ads non précisée : ${ASSUMED_MONTHS} mois supposés.`,
+        : MONTHLY_RIGHTS_DURATION_ASSUMPTION,
     );
   }
   if (usage.whitelisting) {
@@ -341,7 +347,7 @@ export function computeEstimate(deal: Deal, profile: Profile = {}): ComputedEsti
     let months = deal.exclusivity.duration_months;
     if (months === null) {
       months = ASSUMED_MONTHS;
-      assumptions.push(`Durée de l'exclusivité non précisée : ${ASSUMED_MONTHS} mois supposés.`);
+      assumptions.push(EXCLUSIVITY_DURATION_ASSUMPTION);
     }
     const key: MultiplierKey = months <= 1 ? "exclusivity_1m" : months < 6 ? "exclusivity_3m" : "exclusivity_6m_plus";
     // Libellé court, sans la catégorie : écrite librement dans l'offre, elle peut

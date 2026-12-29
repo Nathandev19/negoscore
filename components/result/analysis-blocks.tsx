@@ -7,6 +7,7 @@ import {
   SEVERITY_LABEL,
   sortByPriority,
 } from "@/lib/display";
+import { assumedDuration } from "@/lib/analysis/assumed-durations";
 import type { UsageScenarios } from "@/lib/analysis/usage-scenarios";
 import { legalNoticeView } from "@/lib/legal/fr";
 import { rateTable } from "@/lib/rates/tables";
@@ -275,7 +276,7 @@ export function Estimate({
             <p>
               La création va déjà de <strong className="text-encre tabular-nums">{base}</strong>.
               {estimate.lines.length > 0
-                ? ` Sont aussi compris dans les deux montants : ${estimate.lines.map((line) => line.label).join(", ")}.`
+                ? ` Sont aussi compris dans les deux montants : ${estimate.lines.map((line) => (assumedDuration(line.label, estimate.assumptions) ? `${line.label} (durée supposée)` : line.label)).join(", ")}.`
                 : " Aucun supplément n'est chiffré dans cette offre."}
             </p>
             <p className="text-attenue">L&apos;outil ne choisit pas un montant précis entre les deux : aucun critère caché ne fait basculer d&apos;une borne à l&apos;autre. Tu peux défendre le haut pour ce même périmètre.</p>
@@ -292,14 +293,23 @@ export function Estimate({
           {/* Libellé et montant en euros seulement. Les pourcentages et tarifs
               unitaires (line.low, line.high) restent dans les données pour le
               calcul et le débogage : ils n'apprennent rien à une créatrice. */}
-          {estimate.lines.map((line, index) => (
-            <div key={line.label} {...ligne("flex justify-between gap-4 py-2", devoile?.lignes[index])}>
-              <dt className="text-attenue">{line.label}</dt>
-              <dd className="text-right font-semibold whitespace-nowrap text-encre tabular-nums">
-                + {formatEurRange(line.eur_low, line.eur_high)}
-              </dd>
-            </div>
-          ))}
+          {estimate.lines.map((line, index) => {
+            // Mission #218 — une durée que la marque n'a pas écrite se dit SUR
+            // la ligne qu'elle chiffre. Dans la seule liste « Hypothèses », plus
+            // bas, « Exclusivité 3 mois » se lisait comme un terme de l'offre.
+            const assumed = assumedDuration(line.label, estimate.assumptions);
+            return (
+              <div key={line.label} {...ligne("flex justify-between gap-4 py-2", devoile?.lignes[index])}>
+                <dt className="text-attenue">
+                  {line.label}
+                  {assumed ? <span className="block font-semibold text-encre">{assumed}</span> : null}
+                </dt>
+                <dd className="text-right font-semibold whitespace-nowrap text-encre tabular-nums">
+                  + {formatEurRange(line.eur_low, line.eur_high)}
+                </dd>
+              </div>
+            );
+          })}
           {total ? (
             <div {...ligne("flex justify-between gap-4 py-2 font-bold text-encre", devoile?.total)}>
               <dt>Total</dt>
