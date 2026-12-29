@@ -9,7 +9,7 @@ Créateurs UGC francophones qui reçoivent des offres de marques (DM, mail, brie
 Ils ne savent pas ce que vaut une offre, ce qu'ils cèdent (droits pub, exclusivité, rushs, révisions) ni comment négocier sans perdre le deal. Résultat : ils signent sous-payés et à l'aveugle.
 
 ## Promesse
-« Cette marque te propose combien ? » — un score, un chiffrage en euros, les points à négocier et un message prêt à envoyer, en 30 secondes.
+« Cette marque te propose combien ? » — un verdict, un chiffrage en euros, les points à négocier et un message prêt à envoyer, en 30 secondes.
 
 ## Wedge
 Coller le message tel quel (texte, capture, PDF) et obtenir une réponse chiffrée et actionnable en français. Pas un cours, pas un annuaire de tarifs : une réponse à *cette* offre.
@@ -17,7 +17,7 @@ Coller le message tel quel (texte, capture, PDF) et obtenir une réponse chiffr�
 ## Scope MVP
 - Landing FR mobile-first avec zone de dépôt au-dessus du pli.
 - Input : texte collé, photo (JPG/PNG/WebP), PDF — 10 Mo max.
-- Analyse : score /100, confiance, récap du deal, points forts, points à négocier chiffrés, red flags, alerte légale FR, estimation.
+- Analyse : verdict, confiance, récap du deal, points forts, points à négocier chiffrés, red flags, alerte légale FR, estimation.
 - Contre-offre chiffrée et message prêt à envoyer derrière un gate email.
 - Suppression des documents après 30 jours.
 

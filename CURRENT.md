@@ -59,6 +59,13 @@ de la section « Vérifié hors du dépôt ».
   payload et **projetée** à la lecture, jamais recalculée depuis le nombre.
   `/admin` garde « Score : X/100 », seule exception, parce que c'est l'outil qui
   sert à recalibrer l'échelle.
+- **Huit libellés de verdict** (relus en #219, `lib/display.ts`). Cinq bandes,
+  seuils dans `bandFor` : Mauvais deal (0-29), Deal faible (30-49), Deal correct
+  (50-69), Bon deal (70-84), Excellent deal (85 et plus). Le prix passe avant la
+  note : sous le bas de la fourchette, `bandWithinRange` impose « Mauvais deal »
+  sous 40 % et « Deal faible » au-dessus. Trois libellés sans verdict, décidés
+  par `lib/analysis/evaluability.ts` : Offre à chiffrer, Offre à préciser,
+  Informations insuffisantes.
 - **Relance gratuite** d'une analyse incomplète, une seule fois, dans les
   `RETRY_WINDOW_DAYS` = 14 jours, sans décompter de droit (`lib/analysis/retry.ts`).
 - **Négociation suivie** : `LAST_TURN` = 5, soit l'analyse puis 4 échanges avec

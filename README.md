@@ -9,9 +9,9 @@ marques par DM, par mail ou en PDF, sans agent ni juriste pour les relire. Ils s
 ce que coûte une vidéo ; ils ne savent pas ce que valent les **droits** qu'on leur
 demande de céder avec.
 
-On colle le message reçu — texte, capture d'écran ou PDF — et on obtient un score sur
-100, une fourchette en euros décomposée ligne par ligne, les points à renégocier, et
-un message prêt à renvoyer à la marque.
+On colle le message reçu — texte, capture d'écran ou PDF — et on obtient un verdict,
+une fourchette en euros décomposée ligne par ligne, les points à renégocier, et un
+message prêt à renvoyer à la marque.
 
 ---
 
@@ -26,7 +26,7 @@ message de la marque  ──▶  LLM (texte + vision)  ──▶  offre en sché
                                             moteur de tarification déterministe
                                                               │
                                                               ▼
-                                            score · fourchette · contre-offre
+                                            verdict · fourchette · contre-offre
 ```
 
 **Le modèle ne décide jamais d'un prix.** Il lit un message en langage naturel et le
@@ -58,7 +58,7 @@ plafond cumulé         +150 %, porté à +250 % si l'offre demande une
 arrondi                à la dizaine, l'écart réparti sur les lignes
 ```
 
-La table de tarifs (`lib/rates/fr-2026.3.json`) porte, **pour chaque valeur**, un
+La table de tarifs (`lib/rates/fr-2026.4.json`) porte, **pour chaque valeur**, un
 niveau de confiance (`medium` ou `low`) et une note de source en clair, qui dit si la
 valeur vient d'un benchmark de marché observé ou si elle a été interpolée entre deux
 paliers. Une valeur interpolée n'est pas un défaut caché, c'est une dette déclarée dans
